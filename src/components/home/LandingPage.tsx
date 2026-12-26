@@ -14,13 +14,14 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { formatInr } from '../../utils/format';
-import { CameraAngle } from '../3d/SneakerCanvas';
-import { RealisticShoeStage } from '../3d/RealisticShoeStage';
 import { RealGLBSneakerCanvas } from '../3d/RealGLBSneakerCanvas';
 import { ProductCard } from '../common/ProductCard';
 import { MagneticButton } from '../common/MagneticButton';
+import { ShoeThumbnail3D } from '../common/ShoeThumbnail3D';
 
 gsap.registerPlugin(ScrollTrigger);
+
+type ShowcaseFilter = 'all' | 'trending' | 'best' | 'limited';
 
 export const LandingPage: React.FC = () => {
   const { products, categories, navigate, openCustomizerFor, subscribeNewsletter, notify } =
@@ -29,11 +30,8 @@ export const LandingPage: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroProduct = products.find((p) => p.isFeatured) || products[0];
 
-  // Inline 3D Showroom state
-  const [showroomProductId, setShowroomProductId] = useState(products[0]?.id);
-  const showroomProduct = products.find((p) => p.id === showroomProductId) || products[0];
-  const [showroomColorIdx, setShowroomColorIdx] = useState(0);
-  const [showroomAngle, setShowroomAngle] = useState<CameraAngle>('hero');
+  // Unified Collection Filter (replaces duplicate Trending / Best Sellers sections)
+  const [filter, setFilter] = useState<ShowcaseFilter>('all');
 
   // Newsletter state
   const [email, setEmail] = useState('');
@@ -82,15 +80,17 @@ export const LandingPage: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
-  const trending = products.filter((p) => p.isTrending).slice(0, 4);
-  const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 4);
+  const showcaseProducts = products.filter((p) => {
+    if (filter === 'trending') return p.isTrending;
+    if (filter === 'best') return p.isBestSeller;
+    if (filter === 'limited') return p.isLimitedDrop;
+    return true;
+  });
+
   const limitedDrop = products.find((p) => p.isLimitedDrop) || products[4] || products[0];
   const allReviews = products.flatMap((p) =>
     p.reviews.map((r) => ({ ...r, productName: p.name }))
   );
-
-  const activeShowroomConfig =
-    showroomProduct.colorways[showroomColorIdx]?.config || showroomProduct.defaultConfig;
 
   const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,22 +103,19 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="bg-[#070709]">
-      {/* 1. FULL-BLEED 3D IMMERSIVE HERO EXPERIENCE — SAME HYPER-REALISTIC 360° PBR SNEAKER */}
+      {/* 1. SINGLE UNIFIED 360° HERO EXPERIENCE */}
       <section className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#070709] lab-grid">
-        {/* Ambient Studio Spotlights */}
         <div className="pointer-events-none absolute right-[8%] top-[18%] w-[620px] h-[440px] rounded-full bg-[#FF5500]/20 blur-[150px]" />
         <div className="pointer-events-none absolute left-[10%] bottom-[12%] w-[420px] h-[300px] rounded-full bg-[#B6FF00]/8 blur-[140px]" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/65" />
 
-        {/* Subtle 3D Orbital Rings framed behind the right-side hero sneaker */}
+        {/* Orbital Rings */}
         <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-end pr-[2%] lg:pr-[6%] overflow-hidden">
           <div className="w-[460px] h-[460px] lg:w-[580px] lg:h-[580px] rounded-full border border-white/[0.07]" />
           <div className="absolute w-[340px] h-[340px] lg:w-[440px] lg:h-[440px] rounded-full border border-dashed border-[#FF5500]/25 mr-[60px] lg:mr-[70px] animate-[spin_45s_linear_infinite]" />
         </div>
 
-        {/* Split Full-Bleed Layout: Left Safe-Zone Typography / Right Live 360° PBR Sneaker */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 pt-24 pb-8">
-          {/* Editorial Content — Strictly confined to left safe-zone so it NEVER overlaps the shoe */}
           <div className="lg:col-span-5 z-20">
             <div className="hero-stagger inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[11px] uppercase tracking-[0.2em] text-[#B6FF00] mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-ping" />
@@ -158,7 +155,6 @@ export const LandingPage: React.FC = () => {
               </MagneticButton>
             </div>
 
-            {/* Hero Telemetry Stats */}
             <div className="hero-stagger grid grid-cols-3 gap-4 mt-10 pt-6 border-t border-white/15 max-w-sm">
               <div>
                 <div className="font-mono text-lg font-bold text-white">218g</div>
@@ -175,7 +171,6 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Massive Live 360° Hyper-Realistic PBR Sneaker (EXACT same shoe as 360° showroom/PDP/customizer!) */}
           <div className="lg:col-span-7 relative h-[420px] sm:h-[500px] lg:h-[600px] z-10">
             <RealGLBSneakerCanvas
               config={heroProduct.defaultConfig}
@@ -189,10 +184,9 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Scroll Cue + Featured Pill */}
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 w-full pb-6 flex items-center justify-between">
           <a
-            href="#trending"
+            href="#collection"
             className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors"
           >
             <ChevronDown className="w-4 h-4 animate-bounce text-[#FF5500]" />
@@ -211,31 +205,58 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. TRENDING SNEAKERS */}
-      <section id="trending" className="reveal-section py-20 border-t border-white/[0.06]">
+      {/* 2. UNIFIED FEATURED COLLECTION (Trending / Best Sellers / Limited) */}
+      <section id="collection" className="reveal-section py-20 border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <div className="flex items-center gap-2 font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
                 <Flame className="w-4 h-4" />
-                <span>High Velocity</span>
+                <span>Curated Lineup</span>
               </div>
               <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-                TRENDING SNEAKERS
+                FEATURED SNEAKERS
               </h2>
             </div>
-            <button
-              onClick={() => navigate('showroom')}
-              className="font-mono text-xs uppercase tracking-widest text-zinc-400 hover:text-white flex items-center gap-1.5"
-            >
-              <span>View Full Collection</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { id: 'all', label: 'ALL' },
+                  { id: 'trending', label: 'TRENDING' },
+                  { id: 'best', label: 'BEST SELLERS' },
+                  { id: 'limited', label: 'LIMITED DROP' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setFilter(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all ${
+                    filter === tab.id
+                      ? 'bg-[#FF5500] text-black font-bold'
+                      : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              <button
+                onClick={() => navigate('showroom')}
+                className="ml-2 font-mono text-xs uppercase tracking-widest text-zinc-400 hover:text-white flex items-center gap-1"
+              >
+                <span>Shop All</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {trending.map((p) => (
-              <ProductCard key={p.id} product={p} badge="TRENDING" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {showcaseProducts.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                badge={p.isLimitedDrop ? 'LIMITED' : p.isBestSeller ? 'BEST SELLER' : 'TRENDING'}
+              />
             ))}
           </div>
         </div>
@@ -280,243 +301,81 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. INTERACTIVE 3D SHOE SHOWROOM */}
+      {/* 4. CUSTOMISE + LIMITED EDITION DROP */}
       <section className="reveal-section py-20 border-t border-white/[0.06] lab-grid">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Custom Studio Card */}
+          <div className="lg:col-span-6 rounded-3xl border border-white/10 bg-gradient-to-br from-[#121218] via-[#171210] to-[#0E0E13] p-8 sm:p-10 flex flex-col justify-between">
             <div>
-              <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
-                360° Real-Time Inspection
-              </p>
-              <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-                INTERACTIVE 3D SHOWROOM
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {products.slice(0, 4).map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => {
-                    setShowroomProductId(p.id);
-                    setShowroomColorIdx(0);
-                  }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-mono border transition-all ${
-                    showroomProduct.id === p.id
-                      ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
-                      : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/30'
-                  }`}
-                >
-                  {p.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-3xl border border-white/10 bg-[#0B0B10] overflow-hidden">
-            <div className="lg:col-span-8 h-[400px] sm:h-[480px] relative">
-              <RealisticShoeStage
-                image={showroomProduct.fallbackImage}
-                angleImages={showroomProduct.angleImages}
-                name={showroomProduct.name}
-                config={activeShowroomConfig}
-                defaultConfig={showroomProduct.defaultConfig}
-                silhouette={showroomProduct.silhouette}
-                angle={showroomAngle}
-                onAngleChange={setShowroomAngle}
-                accentColor={activeShowroomConfig.sole}
-              />
-              <div className="absolute bottom-4 left-4 flex gap-2">
-                {(['hero', 'side', 'top', 'heel', 'sole'] as CameraAngle[]).map((ang) => (
-                  <button
-                    key={ang}
-                    onClick={() => setShowroomAngle(ang)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase border ${
-                      showroomAngle === ang
-                        ? 'bg-white text-black border-white font-semibold'
-                        : 'bg-black/70 text-zinc-300 border-white/15'
-                    }`}
-                  >
-                    {ang}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between bg-[#0F0F15]">
-              <div>
-                <span className="font-mono text-[11px] text-[#B6FF00] uppercase tracking-widest">
-                  {showroomProduct.categoryName}
-                </span>
-                <h3 className="font-display font-bold text-2xl text-white mt-1">
-                  {showroomProduct.name}
-                </h3>
-                <p className="font-mono text-xl text-[#FF5500] font-semibold mt-2">
-                  {formatInr(showroomProduct.priceInr)}
-                </p>
-                <p className="text-sm text-zinc-400 mt-3 leading-relaxed">
-                  {showroomProduct.description}
-                </p>
-
-                {/* Colorway Switcher */}
-                <div className="mt-6">
-                  <p className="font-mono text-[11px] text-zinc-400 uppercase mb-2.5">
-                    Colorway: {showroomProduct.colorways[showroomColorIdx]?.name || 'Factory Spec'}
-                  </p>
-                  <div className="flex items-center gap-2.5">
-                    {showroomProduct.colorways.map((cw, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => setShowroomColorIdx(idx)}
-                        className={`w-8 h-8 rounded-full border-2 transition-transform ${
-                          showroomColorIdx === idx
-                            ? 'border-white scale-110'
-                            : 'border-white/20 hover:scale-105'
-                        }`}
-                        style={{
-                          background: `linear-gradient(135deg, ${cw.config.upper} 50%, ${cw.config.sole} 50%)`,
-                        }}
-                        title={cw.name}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 space-y-2.5">
-                <button
-                  onClick={() => navigate('product', showroomProduct.id)}
-                  className="w-full py-3.5 rounded-xl bg-white text-black font-grotesk font-bold text-sm hover:bg-zinc-200 transition-colors"
-                >
-                  VIEW PRODUCT DETAILS
-                </button>
-                <button
-                  onClick={() => openCustomizerFor(showroomProduct.id)}
-                  className="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-mono text-xs uppercase tracking-wider"
-                >
-                  CUSTOMISE THIS MODEL IN 3D
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. CUSTOMISE YOUR SNEAKER BANNER */}
-      <section className="reveal-section py-20 border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-r from-[#121218] via-[#171210] to-[#0E0E13] p-8 sm:p-14 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-xl">
               <span className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest">
                 AEROX BESPOKE LAB
               </span>
-              <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2 leading-tight">
+              <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2 leading-tight">
                 DESIGN YOUR OWN <br />
                 <span className="text-[#FF5500]">1-OF-1 SNEAKER.</span>
               </h2>
-              <p className="text-sm sm:text-base text-zinc-400 mt-4 leading-relaxed">
-                Swap upper materials between Carbon Mesh, Matte Leather, and 4D Knit. Tune sole,
-                laces, heel counter, side wings, and logo in real time.
+              <p className="text-sm text-zinc-400 mt-4 leading-relaxed max-w-md">
+                Swap materials between Carbon Mesh, Matte Leather, 4D Knit, and Ballistic. Tune sole,
+                laces, heel counter, side panel, and logo live in 360°.
               </p>
             </div>
-            <MagneticButton
-              onClick={() => openCustomizerFor(products[0].id)}
-              className="px-8 py-4 rounded-xl bg-[#B6FF00] hover:bg-[#c8ff3b] text-black font-grotesk font-bold text-sm tracking-wider uppercase shrink-0 shadow-[0_0_30px_rgba(182,255,0,0.3)]"
-            >
-              LAUNCH 3D CUSTOM STUDIO →
-            </MagneticButton>
+            <div className="mt-8">
+              <MagneticButton
+                onClick={() => openCustomizerFor(products[0].id)}
+                className="px-7 py-3.5 rounded-xl bg-[#B6FF00] hover:bg-[#c8ff3b] text-black font-grotesk font-bold text-sm tracking-wider uppercase shadow-[0_0_28px_rgba(182,255,0,0.28)]"
+              >
+                LAUNCH 3D CUSTOM STUDIO →
+              </MagneticButton>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* 6. LIMITED EDITION DROPS */}
-      <section className="reveal-section py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl border border-[#B6FF00]/25 bg-gradient-to-br from-[#0F110D] to-[#09090C] p-6 sm:p-10">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B6FF00]/10 border border-[#B6FF00]/30 font-mono text-[11px] text-[#B6FF00] uppercase mb-4">
+          {/* Limited Drop Card */}
+          <div className="lg:col-span-6 rounded-3xl border border-[#B6FF00]/25 bg-gradient-to-br from-[#0F110D] to-[#09090C] p-8 sm:p-10 flex flex-col sm:flex-row items-center gap-6">
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B6FF00]/10 border border-[#B6FF00]/30 font-mono text-[10px] text-[#B6FF00] uppercase mb-3">
                 <Timer className="w-3.5 h-3.5" />
-                <span>LIMITED EDITION DROP • 500 PAIRS WORLDWIDE</span>
+                <span>LIMITED DROP • 500 PAIRS</span>
               </div>
-              <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
+              <h3 className="font-display font-extrabold text-2xl sm:text-3xl text-white">
                 {limitedDrop.name}
-              </h2>
-              <p className="text-zinc-400 text-sm mt-3 max-w-md leading-relaxed">
-                {limitedDrop.description}
-              </p>
-
-              <div className="flex items-center gap-3 mt-6">
+              </h3>
+              <div className="flex items-center gap-2 mt-4">
                 {[
-                  { label: 'DAYS', val: timeLeft.d },
-                  { label: 'HRS', val: timeLeft.h },
-                  { label: 'MIN', val: timeLeft.m },
-                  { label: 'SEC', val: timeLeft.s },
+                  { label: 'D', val: timeLeft.d },
+                  { label: 'H', val: timeLeft.h },
+                  { label: 'M', val: timeLeft.m },
+                  { label: 'S', val: timeLeft.s },
                 ].map((t) => (
                   <div
                     key={t.label}
-                    className="w-16 py-2.5 rounded-xl bg-black/60 border border-white/10 text-center"
+                    className="w-12 py-2 rounded-lg bg-black/60 border border-white/10 text-center font-mono"
                   >
-                    <div className="font-mono font-bold text-xl text-white">
+                    <div className="font-bold text-sm text-white">
                       {String(t.val).padStart(2, '0')}
                     </div>
-                    <div className="font-mono text-[9px] text-zinc-500">{t.label}</div>
+                    <div className="text-[9px] text-zinc-500">{t.label}</div>
                   </div>
                 ))}
               </div>
-
-              <div className="mt-7 flex items-center gap-4">
-                <button
-                  onClick={() => navigate('product', limitedDrop.id)}
-                  className="px-6 py-3.5 rounded-xl bg-[#FF5500] text-black font-grotesk font-bold text-sm"
-                >
-                  CLAIM PAIR — {formatInr(limitedDrop.priceInr)}
-                </button>
-              </div>
+              <button
+                onClick={() => navigate('product', limitedDrop.id)}
+                className="mt-5 px-5 py-3 rounded-xl bg-[#FF5500] hover:bg-[#ff681d] text-black font-grotesk font-bold text-xs uppercase tracking-wider"
+              >
+                CLAIM PAIR — {formatInr(limitedDrop.priceInr)}
+              </button>
             </div>
-
-            <div className="lg:col-span-6 h-[320px] sm:h-[380px]">
-              <RealisticShoeStage
-                image={limitedDrop.fallbackImage}
-                name={limitedDrop.name}
+            <div className="w-44 h-36 sm:w-48 sm:h-40 shrink-0 group cursor-pointer" onClick={() => navigate('product', limitedDrop.id)}>
+              <ShoeThumbnail3D
                 config={limitedDrop.defaultConfig}
-                defaultConfig={limitedDrop.defaultConfig}
-                silhouette="collab"
-                autoFloat={true}
-                accentColor="#B6FF00"
+                silhouette={limitedDrop.silhouette}
+                className="w-full h-full"
               />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. BEST SELLERS */}
-      <section className="reveal-section py-20 border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
-                Community Proven
-              </p>
-              <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-                BEST SELLERS
-              </h2>
-            </div>
-            <button
-              onClick={() => navigate('showroom')}
-              className="font-mono text-xs uppercase tracking-widest text-zinc-400 hover:text-white"
-            >
-              Shop All →
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {bestSellers.map((p) => (
-              <ProductCard key={p.id} product={p} badge="BEST SELLER" />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. BRAND STORY */}
+      {/* 5. BRAND STORY */}
       <section className="reveal-section py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -566,7 +425,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 9. CUSTOMER REVIEWS */}
+      {/* 6. CUSTOMER REVIEWS */}
       <section className="reveal-section py-20 border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
@@ -608,7 +467,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 10. NEWSLETTER SUBSCRIPTION */}
+      {/* 7. NEWSLETTER SUBSCRIPTION */}
       <section className="reveal-section py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">

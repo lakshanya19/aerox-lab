@@ -104,22 +104,10 @@ export const ProductDetailPage: React.FC = () => {
               />
             </div>
 
-            <div className="p-4 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex gap-2">
-                {(['hero', 'side', 'top', 'heel', 'sole'] as CameraAngle[]).map((a) => (
-                  <button
-                    key={a}
-                    onClick={() => setAngle(a)}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase border ${
-                      angle === a
-                        ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
-                        : 'bg-white/5 text-zinc-300 border-white/10'
-                    }`}
-                  >
-                    {a}
-                  </button>
-                ))}
-              </div>
+            <div className="p-4 border-t border-white/10 bg-black/40 flex items-center justify-between gap-3">
+              <span className="font-mono text-[11px] text-zinc-400">
+                REAL 360° PBR SCAN • LIVE COLORWAY
+              </span>
               <button
                 onClick={() => openCustomizerFor(product.id)}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#B6FF00]/10 border border-[#B6FF00]/40 text-[#B6FF00] text-xs font-mono hover:bg-[#B6FF00]/20"
