@@ -79,6 +79,10 @@ export interface Product {
   fallbackImage?: string;
   angleImages?: {
     side?: string;
+    front?: string;
+    front34?: string;
+    medial?: string;
+    back34?: string;
     top?: string;
     heel?: string;
     sole?: string;

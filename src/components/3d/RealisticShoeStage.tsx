@@ -1,16 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Camera, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { Box, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { ShoeColorConfig, ShoeSilhouette } from '../../types';
-import { CameraAngle, SneakerCanvas } from './SneakerCanvas';
+import { CameraAngle } from './SneakerCanvas';
 import { PhotoRecolorCanvas } from './PhotoRecolorCanvas';
+import { OrbitAngleImages, RealisticOrbitViewer } from './RealisticOrbitViewer';
 
-export interface AngleImages {
-  hero?: string;
-  side?: string;
-  top?: string;
-  heel?: string;
-  sole?: string;
-}
+export type AngleImages = OrbitAngleImages;
 
 interface RealisticShoeStageProps {
   image?: string;
@@ -69,8 +64,11 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
   const dragStart = useRef({ x: 0, y: 0, rx: 0, ry: 0 });
 
   // Active photo for the selected viewing angle (uses dedicated studio shot if available!)
-  const hasDedicatedAngleImage = Boolean(angleImages?.[angle]);
-  const activeImage = angleImages?.[angle] || image;
+  const hasDedicatedAngleImage = Boolean(
+    angle === 'hero' ? image : angleImages?.[angle as keyof OrbitAngleImages]
+  );
+  const activeImage =
+    (angle === 'hero' ? image : angleImages?.[angle as keyof OrbitAngleImages]) || image;
 
   useEffect(() => {
     // Reset manual drag tilt when switching angles so preset view feels crisp
@@ -122,30 +120,19 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
 
   if (mode === '3d') {
     return (
-      <div className={`relative ${className}`}>
-        <SneakerCanvas
-          config={config}
-          silhouette={silhouette}
-          angle={angle}
-          autoRotate={autoFloat}
-          orbitEnabled={true}
-          mouseParallax={false}
-          showCallouts={showCallouts}
-          activePart={activePart}
-          onSelectPart={onSelectPart}
-          accentColor={accentColor}
-          fallbackImage={activeImage}
-        />
-        {showControls && (
-          <button
-            onClick={() => setMode('photo')}
-            className="absolute top-4 right-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel-bright text-[11px] font-mono text-white hover:border-[#FF5500]"
-          >
-            <Camera className="w-3.5 h-3.5 text-[#FF5500]" />
-            <span>STUDIO PHOTO</span>
-          </button>
-        )}
-      </div>
+      <RealisticOrbitViewer
+        image={image}
+        angleImages={angleImages}
+        name={name}
+        config={config}
+        defaultConfig={defaultConfig}
+        accentColor={accentColor}
+        onExitOrbit={() => setMode('photo')}
+        showCallouts={showCallouts}
+        activePart={activePart}
+        onSelectPart={onSelectPart}
+        className={className}
+      />
     );
   }
 
