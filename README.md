@@ -27,3 +27,7 @@ The app runs out-of-the-box with a full seeded catalog, persistent local cart/wi
 npm run build
 ```
 Deploy the `dist/` output to Vercel, Netlify, or Cloudflare Pages.
+
+## 3D Asset Attribution
+
+- `public/models/aerox-shoe.glb`: **MaterialsVariantsShoe** © 2021 Shopify, licensed under **CC BY 4.0**, sourced from [KhronosGroup/glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe).

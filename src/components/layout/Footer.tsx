@@ -85,7 +85,9 @@ export const Footer: React.FC = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 font-mono">
           <span>© 2026 AEROX LAB FOOTWEAR PVT. LTD. ALL RIGHTS RESERVED.</span>
-          <span>STEP INTO THE FUTURE.</span>
+          <span className="text-[10px]">
+            3D scan: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe" target="_blank" rel="noreferrer" className="underline hover:text-zinc-300">Shopify</a> (CC BY 4.0)
+          </span>
         </div>
       </div>
     </footer>

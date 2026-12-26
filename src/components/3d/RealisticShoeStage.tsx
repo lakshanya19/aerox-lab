@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { Box, Camera, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { ShoeColorConfig, ShoeSilhouette } from '../../types';
 import { CameraAngle } from './SneakerCanvas';
 import { PhotoRecolorCanvas } from './PhotoRecolorCanvas';
-import { OrbitAngleImages, RealisticOrbitViewer } from './RealisticOrbitViewer';
+import { OrbitAngleImages } from './RealisticOrbitViewer';
+import { RealGLBSneakerCanvas } from './RealGLBSneakerCanvas';
 
 export type AngleImages = OrbitAngleImages;
 
@@ -57,7 +58,8 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
   fullBleed = false,
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<'photo' | '3d'>('photo');
+  // Default directly to the real scanned 360° hyper-realistic PBR GLB sneaker!
+  const [mode, setMode] = useState<'photo' | '3d'>('3d');
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [zoom, setZoom] = useState(1);
   const [dragging, setDragging] = useState(false);
@@ -120,19 +122,32 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
 
   if (mode === '3d') {
     return (
-      <RealisticOrbitViewer
-        image={image}
-        angleImages={angleImages}
-        name={name}
-        config={config}
-        defaultConfig={defaultConfig}
-        accentColor={accentColor}
-        onExitOrbit={() => setMode('photo')}
-        showCallouts={showCallouts}
-        activePart={activePart}
-        onSelectPart={onSelectPart}
-        className={className}
-      />
+      <div className={`relative ${className}`}>
+        <RealGLBSneakerCanvas
+          config={config}
+          accentColor={accentColor}
+          angle={angle}
+          onAngleChange={(a) => {
+            if (a !== 'front') onAngleChange?.(a);
+          }}
+          autoRotateDefault={autoFloat}
+          showControls={showControls}
+          showCallouts={showCallouts}
+          activePart={activePart}
+          onSelectPart={onSelectPart}
+          transparentBg={fullBleed}
+        />
+        {showControls && image && (
+          <button
+            type="button"
+            onClick={() => setMode('photo')}
+            className="absolute top-4 right-4 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel-bright text-[11px] font-mono text-white hover:border-[#FF5500]"
+          >
+            <Camera className="w-3.5 h-3.5 text-[#FF5500]" />
+            <span>STUDIO PHOTO</span>
+          </button>
+        )}
+      </div>
     );
   }
 
