@@ -401,6 +401,7 @@ interface RealGLBSneakerCanvasProps {
   activePart?: string | null;
   onSelectPart?: (part: string) => void;
   transparentBg?: boolean;
+  heroMode?: boolean;
   className?: string;
 }
 
@@ -415,6 +416,7 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
   activePart = null,
   onSelectPart,
   transparentBg = false,
+  heroMode = false,
   className = 'w-full h-full',
 }) => {
   const [autoRotate, setAutoRotate] = useState(autoRotateDefault);
@@ -503,6 +505,22 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-pulse" />
             REAL PBR 3D SCAN • 360°
           </span>
+        </div>
+      )}
+
+      {/* Minimal Hero Auto-Orbit Badge (shown only in heroMode) */}
+      {heroMode && (
+        <div className="absolute bottom-20 right-6 z-20 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel font-mono text-[10px] text-zinc-200 pointer-events-auto">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-pulse" />
+          <span>DRAG TO ORBIT 360°</span>
+          <button
+            type="button"
+            onClick={() => setAutoRotate((v) => !v)}
+            className="ml-1 text-[#FF5500] hover:text-white"
+            aria-label={autoRotate ? 'Pause spin' : 'Resume spin'}
+          >
+            {autoRotate ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+          </button>
         </div>
       )}
 

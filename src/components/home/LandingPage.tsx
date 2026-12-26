@@ -16,6 +16,7 @@ import { useStore } from '../../store/useStore';
 import { formatInr } from '../../utils/format';
 import { CameraAngle } from '../3d/SneakerCanvas';
 import { RealisticShoeStage } from '../3d/RealisticShoeStage';
+import { RealGLBSneakerCanvas } from '../3d/RealGLBSneakerCanvas';
 import { ProductCard } from '../common/ProductCard';
 import { MagneticButton } from '../common/MagneticButton';
 
@@ -27,19 +28,6 @@ export const LandingPage: React.FC = () => {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const heroProduct = products.find((p) => p.isFeatured) || products[0];
-
-  // Hero 3D parallax state
-  const [heroTilt, setHeroTilt] = useState({ rx: 0, ry: 0, tx: 0, ty: 0 });
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const onMove = (e: MouseEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      setHeroTilt({ rx: -ny * 4.5, ry: nx * 6.5, tx: nx * 18, ty: ny * 10 });
-    };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
-  }, []);
 
   // Inline 3D Showroom state
   const [showroomProductId, setShowroomProductId] = useState(products[0]?.id);
@@ -115,68 +103,29 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="bg-[#070709]">
-      {/* 1. FULL-BLEED 3D IMMERSIVE HERO EXPERIENCE */}
-      <section
-        className="relative min-h-screen flex flex-col justify-end sm:justify-center overflow-hidden bg-[#070709]"
-        style={{ perspective: '1400px' }}
-      >
-        {/* Full-Viewport 3D Parallax Sneaker Scene shifted right so text NEVER overlaps the shoe */}
-        <div
-          className="absolute inset-0 z-0 flex items-center justify-end overflow-hidden"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          {/* Floating 3D Image Layer shifted right */}
-          <div
-            className="relative w-full h-full transition-transform duration-200 ease-out"
-            style={{
-              transform: `translate3d(${heroTilt.tx}px, ${heroTilt.ty}px, 0) rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg) scale(1.06)`,
-            }}
-          >
-            <img
-              src="/images/shoes/hero-showroom.jpg"
-              alt="AEROX LAB futuristic sneaker hero"
-              className="w-full h-full object-cover object-[72%_50%] sm:object-[64%_50%] lg:translate-x-[13%] transition-transform duration-500"
-              style={{
-                maskImage:
-                  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.18) 28%, black 52%, black 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.18) 28%, black 52%, black 100%)',
-              }}
-            />
-          </div>
+      {/* 1. FULL-BLEED 3D IMMERSIVE HERO EXPERIENCE — SAME HYPER-REALISTIC 360° PBR SNEAKER */}
+      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#070709] lab-grid">
+        {/* Ambient Studio Spotlights */}
+        <div className="pointer-events-none absolute right-[8%] top-[18%] w-[620px] h-[440px] rounded-full bg-[#FF5500]/20 blur-[150px]" />
+        <div className="pointer-events-none absolute left-[10%] bottom-[12%] w-[420px] h-[300px] rounded-full bg-[#B6FF00]/8 blur-[140px]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/65" />
 
-          {/* Seamless dark editorial scrims for crystal-clear typography contrast */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070709] via-[#070709]/80 via-35% to-transparent" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/55" />
-          <div className="pointer-events-none absolute inset-0 lab-grid opacity-30 mix-blend-screen" />
-
-          {/* Ambient 3D Orange Rim Glow aligned behind the sneaker */}
-          <div
-            className="pointer-events-none absolute right-[12%] top-[28%] w-[520px] h-[360px] rounded-full bg-[#FF5500]/18 blur-[130px] transition-transform duration-300"
-            style={{ transform: `translate3d(${-heroTilt.tx * 0.6}px, ${-heroTilt.ty * 0.6}px, 0)` }}
-          />
+        {/* Subtle 3D Orbital Rings framed behind the right-side hero sneaker */}
+        <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-end pr-[2%] lg:pr-[6%] overflow-hidden">
+          <div className="w-[460px] h-[460px] lg:w-[580px] lg:h-[580px] rounded-full border border-white/[0.07]" />
+          <div className="absolute w-[340px] h-[340px] lg:w-[440px] lg:h-[440px] rounded-full border border-dashed border-[#FF5500]/25 mr-[60px] lg:mr-[70px] animate-[spin_45s_linear_infinite]" />
         </div>
 
-        {/* 3D Floating Orbital Rings centered around the right-shifted sneaker */}
-        <div
-          className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-end pr-[3%] sm:pr-[5%] overflow-hidden"
-          style={{
-            transform: `translate3d(${heroTilt.tx * 1.4}px, ${heroTilt.ty * 1.2}px, 40px) rotateX(${heroTilt.rx * 1.2}deg) rotateY(${heroTilt.ry * 1.2}deg)`,
-          }}
-        >
-          <div className="w-[460px] h-[460px] lg:w-[580px] lg:h-[580px] rounded-full border border-white/[0.08]" />
-          <div className="absolute w-[340px] h-[340px] lg:w-[430px] lg:h-[430px] rounded-full border border-dashed border-[#FF5500]/25 mr-[60px] lg:mr-[75px] animate-[spin_45s_linear_infinite]" />
-        </div>
-
-        {/* Editorial Content — Strictly confined to left safe-zone so it NEVER overlaps the shoe */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full pt-28 pb-16">
-          <div className="max-w-[460px]">
+        {/* Split Full-Bleed Layout: Left Safe-Zone Typography / Right Live 360° PBR Sneaker */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 pt-24 pb-8">
+          {/* Editorial Content — Strictly confined to left safe-zone so it NEVER overlaps the shoe */}
+          <div className="lg:col-span-5 z-20">
             <div className="hero-stagger inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[11px] uppercase tracking-[0.2em] text-[#B6FF00] mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-ping" />
               <span>AEROX LAB // SERIES 04</span>
             </div>
 
-            <h1 className="hero-stagger font-display font-extrabold text-5xl sm:text-6xl xl:text-[68px] leading-[0.94] tracking-tight text-white drop-shadow-[0_12px_32px_rgba(0,0,0,0.95)]">
+            <h1 className="hero-stagger font-display font-extrabold text-5xl sm:text-6xl xl:text-[66px] leading-[0.94] tracking-tight text-white drop-shadow-[0_12px_32px_rgba(0,0,0,0.95)]">
               STEP INTO <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-[#FF5500]">
                 THE FUTURE.
@@ -187,8 +136,8 @@ export const LandingPage: React.FC = () => {
               Not just sneakers. A statement.
             </p>
             <p className="hero-stagger text-sm text-zinc-400 mt-2 max-w-sm leading-relaxed">
-              Aerospace carbon plates, nitrogen-infused propulsion pods, and real-time bespoke
-              customisation engineered in Bengaluru.
+              True 360° hyper-realistic PBR footwear scan. Drag from every angle, swap materials,
+              and build your bespoke pair in real time.
             </p>
 
             <div className="hero-stagger flex flex-wrap items-center gap-3.5 mt-8">
@@ -217,7 +166,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <div>
                 <div className="font-mono text-lg font-bold text-[#B6FF00]">360°</div>
-                <div className="font-mono text-[10px] text-zinc-400 uppercase">Live Studio</div>
+                <div className="font-mono text-[10px] text-zinc-400 uppercase">Real PBR Scan</div>
               </div>
               <div>
                 <div className="font-mono text-lg font-bold text-[#FF5500]">UK 3–12</div>
@@ -225,10 +174,23 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Right Massive Live 360° Hyper-Realistic PBR Sneaker (EXACT same shoe as 360° showroom/PDP/customizer!) */}
+          <div className="lg:col-span-7 relative h-[420px] sm:h-[500px] lg:h-[600px] z-10">
+            <RealGLBSneakerCanvas
+              config={heroProduct.defaultConfig}
+              accentColor={heroProduct.defaultConfig.sole}
+              angle="hero"
+              autoRotateDefault={true}
+              showControls={false}
+              heroMode={true}
+              transparentBg={true}
+            />
+          </div>
         </div>
 
         {/* Scroll Cue + Featured Pill */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full pb-6 flex items-center justify-between">
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 w-full pb-6 flex items-center justify-between">
           <a
             href="#trending"
             className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors"
@@ -244,7 +206,7 @@ export const LandingPage: React.FC = () => {
             <span className="font-mono text-[11px] text-zinc-200">
               {heroProduct.name} • {formatInr(heroProduct.priceInr)}
             </span>
-            <span className="font-mono text-[11px] text-[#FF5500] uppercase">Inspect →</span>
+            <span className="font-mono text-[11px] text-[#FF5500] uppercase">Inspect 360° →</span>
           </button>
         </div>
       </section>
