@@ -1,43 +1,63 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
   Flame,
+  ShieldCheck,
   Sliders,
   Star,
   Timer,
   Zap,
-  ShieldCheck,
-  Cpu,
 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
+import { UK_SIZES } from '../../types';
 import { formatInr } from '../../utils/format';
 import { RealGLBSneakerCanvas } from '../3d/RealGLBSneakerCanvas';
 import { ProductCard } from '../common/ProductCard';
-import { MagneticButton } from '../common/MagneticButton';
 import { ShoeThumbnail3D } from '../common/ShoeThumbnail3D';
-
-gsap.registerPlugin(ScrollTrigger);
 
 type ShowcaseFilter = 'all' | 'trending' | 'best' | 'limited';
 
+/** Rich editorial backdrop tint that transitions smoothly with each sneaker */
+function getStageTheme(soleHex: string): { bg: string; accent: string; btnText: string } {
+  const s = soleHex.toLowerCase();
+  if (s === '#b6ff00') {
+    return { bg: 'linear-gradient(135deg, #273d32 0%, #1c2c24 55%, #111b16 100%)', accent: '#B6FF00', btnText: '#0A100D' };
+  }
+  if (s === '#ff5500') {
+    return { bg: 'linear-gradient(135deg, #2f201a 0%, #1d1514 55%, #0f0d0e 100%)', accent: '#FF6A1F', btnText: '#0B0908' };
+  }
+  if (s === '#111115' || s === '#18181d') {
+    return { bg: 'linear-gradient(135deg, #24332a 0%, #17201b 55%, #0c100e 100%)', accent: '#B6FF00', btnText: '#0A100D' };
+  }
+  if (s === '#c9cdd4' || s === '#e4e4e7') {
+    return { bg: 'linear-gradient(135deg, #2a3038 0%, #1b2026 55%, #0e1115 100%)', accent: '#D8DCE3', btnText: '#0B0D10' };
+  }
+  return { bg: 'linear-gradient(135deg, #263830 0%, #18231e 55%, #0e1411 100%)', accent: '#B6FF00', btnText: '#0A100D' };
+}
+
 export const LandingPage: React.FC = () => {
-  const { products, categories, navigate, openCustomizerFor, subscribeNewsletter, notify } =
-    useStore();
+  const {
+    products,
+    categories,
+    navigate,
+    openCustomizerFor,
+    addToCart,
+    subscribeNewsletter,
+    notify,
+  } = useStore();
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const heroProduct = products.find((p) => p.isFeatured) || products[0];
-
-  // Unified Collection Filter (replaces duplicate Trending / Best Sellers sections)
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [colorIdx, setColorIdx] = useState(0);
+  const [selectedSize, setSelectedSize] = useState<string>('UK 8');
   const [filter, setFilter] = useState<ShowcaseFilter>('all');
 
-  // Newsletter state
   const [email, setEmail] = useState('');
   const [submittingNews, setSubmittingNews] = useState(false);
 
-  // Live Drop Countdown
   const [timeLeft, setTimeLeft] = useState({ d: 6, h: 14, m: 32, s: 18 });
   useEffect(() => {
     const timer = setInterval(() => {
@@ -51,34 +71,36 @@ export const LandingPage: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // GSAP Scroll Animations
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-stagger', {
-        y: 28,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: 'power3.out',
-      });
+  const heroProduct = products[heroIdx % products.length] || products[0];
+  const activeConfig = heroProduct.colorways[colorIdx]?.config || heroProduct.defaultConfig;
+  const theme = getStageTheme(activeConfig.sole);
 
-      gsap.utils.toArray<HTMLElement>('.reveal-section').forEach((sec) => {
-        gsap.from(sec, {
-          y: 36,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: sec,
-            start: 'top 84%',
-            once: true,
-          },
-        });
-      });
-    }, rootRef);
-    return () => ctx.revert();
-  }, []);
+  const goPrev = () => {
+    setHeroIdx((i) => (i - 1 + products.length) % products.length);
+    setColorIdx(0);
+  };
+
+  const goNext = () => {
+    setHeroIdx((i) => (i + 1) % products.length);
+    setColorIdx(0);
+  };
+
+  const handleHeroAddToCart = () => {
+    const stock = heroProduct.sizesStock[selectedSize] || 0;
+    if (stock <= 0) {
+      notify(`${selectedSize} is out of stock — pick another size`, 'error');
+      return;
+    }
+    addToCart({
+      productId: heroProduct.id,
+      name: heroProduct.name,
+      priceInr: heroProduct.priceInr,
+      size: selectedSize,
+      quantity: 1,
+      config: activeConfig,
+      silhouette: heroProduct.silhouette,
+    });
+  };
 
   const showcaseProducts = products.filter((p) => {
     if (filter === 'trending') return p.isTrending;
@@ -87,7 +109,7 @@ export const LandingPage: React.FC = () => {
     return true;
   });
 
-  const limitedDrop = products.find((p) => p.isLimitedDrop) || products[4] || products[0];
+  const limitedDrop = products.find((p) => p.isLimitedDrop) || products[0];
   const allReviews = products.flatMap((p) =>
     p.reviews.map((r) => ({ ...r, productName: p.name }))
   );
@@ -102,111 +124,192 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div ref={rootRef} className="bg-[#070709]">
-      {/* 1. SINGLE UNIFIED 360° HERO EXPERIENCE */}
-      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#070709] lab-grid">
-        <div className="pointer-events-none absolute right-[8%] top-[18%] w-[620px] h-[440px] rounded-full bg-[#FF5500]/20 blur-[150px]" />
-        <div className="pointer-events-none absolute left-[10%] bottom-[12%] w-[420px] h-[300px] rounded-full bg-[#B6FF00]/8 blur-[140px]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/65" />
-
-        {/* Orbital Rings */}
-        <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-end pr-[2%] lg:pr-[6%] overflow-hidden">
-          <div className="w-[460px] h-[460px] lg:w-[580px] lg:h-[580px] rounded-full border border-white/[0.07]" />
-          <div className="absolute w-[340px] h-[340px] lg:w-[440px] lg:h-[440px] rounded-full border border-dashed border-[#FF5500]/25 mr-[60px] lg:mr-[70px] animate-[spin_45s_linear_infinite]" />
+    <div className="bg-[#070709]">
+      {/* 1. SEAMLESS EDITORIAL FULL-SCREEN 3D HERO STAGE */}
+      <section
+        className="relative min-h-screen overflow-hidden flex flex-col justify-between transition-all duration-700"
+        style={{ background: theme.bg }}
+      >
+        {/* Giant Subtle Background Watermark Wordmark (depth layer behind floating sneaker) */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none">
+          <span className="font-display font-extrabold text-[22vw] leading-none tracking-tighter text-white/[0.035] whitespace-nowrap">
+            AEROX
+          </span>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 pt-24 pb-8">
-          <div className="lg:col-span-5 z-20">
-            <div className="hero-stagger inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[11px] uppercase tracking-[0.2em] text-[#B6FF00] mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-ping" />
-              <span>AEROX LAB // SERIES 04</span>
+        {/* Soft Seamless Bottom Studio Radial Glow */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 w-[560px] h-[360px] rounded-full blur-[130px] opacity-25 transition-colors duration-700"
+          style={{ backgroundColor: theme.accent }}
+        />
+
+        {/* Vertical SCROLL DOWN cue on far left edge */}
+        <a
+          href="#collection"
+          className="hidden lg:flex items-center gap-2 absolute left-7 bottom-24 z-20 -rotate-90 origin-left text-[10px] font-mono tracking-[0.28em] text-white/70 hover:text-white transition-colors"
+        >
+          <span>SCROLL DOWN</span>
+        </a>
+
+        {/* Main 3-Column Editorial Stage */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 pt-20 pb-8">
+          {/* LEFT: Product Title, Subtitle & PREV / NEXT Switcher */}
+          <div className="lg:col-span-3 z-20 space-y-4 order-2 lg:order-1">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/65">
+                {heroProduct.categoryName}
+              </p>
+              <h1 className="font-display font-extrabold text-3xl sm:text-4xl xl:text-[42px] leading-[0.98] text-white mt-1.5 uppercase">
+                {heroProduct.name}
+              </h1>
+              <p className="text-xs text-white/70 mt-3 leading-relaxed max-w-[260px]">
+                {heroProduct.subtitle}. Drag to orbit 360° or switch models seamlessly.
+              </p>
             </div>
 
-            <h1 className="hero-stagger font-display font-extrabold text-5xl sm:text-6xl xl:text-[66px] leading-[0.94] tracking-tight text-white drop-shadow-[0_12px_32px_rgba(0,0,0,0.95)]">
-              STEP INTO <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-[#FF5500]">
-                THE FUTURE.
+            {/* PREV / NEXT Controls matching reference */}
+            <div className="flex items-center gap-5 pt-4">
+              <button
+                type="button"
+                onClick={goPrev}
+                className="group flex flex-col items-start gap-1 text-white/75 hover:text-white transition-colors"
+              >
+                <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em]">PREV</span>
+                <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+              </button>
+              <span className="font-mono text-[11px] text-white/40">
+                {String(heroIdx + 1).padStart(2, '0')} / {String(products.length).padStart(2, '0')}
               </span>
-            </h1>
-
-            <p className="hero-stagger font-grotesk text-lg sm:text-xl text-zinc-200 mt-5">
-              Not just sneakers. A statement.
-            </p>
-            <p className="hero-stagger text-sm text-zinc-400 mt-2 max-w-sm leading-relaxed">
-              True 360° hyper-realistic PBR footwear scan. Drag from every angle, swap materials,
-              and build your bespoke pair in real time.
-            </p>
-
-            <div className="hero-stagger flex flex-wrap items-center gap-3.5 mt-8">
-              <MagneticButton
-                onClick={() => navigate('showroom')}
-                className="px-6 py-3.5 rounded-xl bg-[#FF5500] hover:bg-[#ff681d] text-black font-grotesk font-bold text-sm tracking-wider uppercase flex items-center gap-2 shadow-[0_0_32px_rgba(255,85,0,0.45)]"
+              <button
+                type="button"
+                onClick={goNext}
+                className="group flex flex-col items-start gap-1 text-white/75 hover:text-white transition-colors"
               >
-                <span>EXPLORE COLLECTION</span>
-                <ArrowRight className="w-4 h-4" />
-              </MagneticButton>
-
-              <MagneticButton
-                onClick={() => openCustomizerFor(heroProduct.id)}
-                className="px-6 py-3.5 rounded-xl bg-black/60 backdrop-blur-md hover:bg-white/10 border border-white/20 text-white font-grotesk font-semibold text-sm tracking-wider uppercase flex items-center gap-2"
-              >
-                <Sliders className="w-4 h-4 text-[#B6FF00]" />
-                <span>CUSTOMISE PAIR</span>
-              </MagneticButton>
+                <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em]">NEXT</span>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
             </div>
 
-            <div className="hero-stagger grid grid-cols-3 gap-4 mt-10 pt-6 border-t border-white/15 max-w-sm">
-              <div>
-                <div className="font-mono text-lg font-bold text-white">218g</div>
-                <div className="font-mono text-[10px] text-zinc-400 uppercase">Carbon Chassis</div>
+            {/* Colorway Swatches */}
+            {heroProduct.colorways.length > 1 && (
+              <div className="flex items-center gap-2 pt-2">
+                {heroProduct.colorways.map((cw, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setColorIdx(idx)}
+                    title={cw.name}
+                    className={`w-6 h-6 rounded-full border-2 transition-transform ${
+                      colorIdx === idx ? 'border-white scale-110' : 'border-white/30 hover:scale-105'
+                    }`}
+                    style={{
+                      background: `linear-gradient(135deg, ${cw.config.upper} 48%, ${cw.config.sole} 52%)`,
+                    }}
+                  />
+                ))}
               </div>
-              <div>
-                <div className="font-mono text-lg font-bold text-[#B6FF00]">360°</div>
-                <div className="font-mono text-[10px] text-zinc-400 uppercase">Real PBR Scan</div>
-              </div>
-              <div>
-                <div className="font-mono text-lg font-bold text-[#FF5500]">UK 3–12</div>
-                <div className="font-mono text-[10px] text-zinc-400 uppercase">Precision Fit</div>
-              </div>
+            )}
+          </div>
+
+          {/* CENTER: Seamless Floating 360° Hyper-Realistic PBR Sneaker (ZERO box, ZERO border!) */}
+          <div className="lg:col-span-6 relative h-[360px] sm:h-[460px] lg:h-[580px] order-1 lg:order-2 flex items-center justify-center">
+            {/* Sleek Elliptical Turntable Track Ring beneath the shoe */}
+            <div className="pointer-events-none absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[92%] max-w-[560px] h-[72px] rounded-[100%] border border-white/25" />
+
+            {/* Live Transparent 3D PBR Sneaker Canvas */}
+            <div className="relative z-10 w-full h-full">
+              <RealGLBSneakerCanvas
+                config={activeConfig}
+                accentColor={theme.accent}
+                angle="hero"
+                autoRotateDefault={true}
+                showControls={false}
+                transparentBg={true}
+              />
+            </div>
+
+            {/* Minimal `< >` Drag-to-Orbit Pill on the bottom ring arc */}
+            <div className="pointer-events-none absolute bottom-[5.5%] left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center gap-2 text-white text-xs font-mono">
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span className="text-[9px] tracking-widest uppercase">360°</span>
+              <ChevronRight className="w-3.5 h-3.5" />
             </div>
           </div>
 
-          <div className="lg:col-span-7 relative h-[420px] sm:h-[500px] lg:h-[600px] z-10">
-            <RealGLBSneakerCanvas
-              config={heroProduct.defaultConfig}
-              accentColor={heroProduct.defaultConfig.sole}
-              angle="hero"
-              autoRotateDefault={true}
-              showControls={false}
-              heroMode={true}
-              transparentBg={true}
-            />
+          {/* RIGHT: Clean Size Grid, Price & Solid ADD TO CART CTA */}
+          <div className="lg:col-span-3 z-20 space-y-5 order-3">
+            <div>
+              <h2 className="font-display font-bold text-2xl text-white mb-3">Size</h2>
+              <div className="grid grid-cols-5 gap-1.5 max-w-[260px]">
+                {UK_SIZES.map((sz) => {
+                  const stock = heroProduct.sizesStock[sz] || 0;
+                  const disabled = stock <= 0;
+                  const active = selectedSize === sz;
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => setSelectedSize(sz)}
+                      className={`h-8 rounded text-[11px] font-mono font-bold transition-all ${
+                        disabled
+                          ? 'bg-white/10 text-white/30 line-through cursor-not-allowed'
+                          : active
+                            ? 'bg-black text-white ring-2 ring-white scale-105'
+                            : 'bg-white text-black hover:bg-zinc-200'
+                      }`}
+                    >
+                      {sz.replace('UK ', '')}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="font-mono text-[10px] text-white/55 mt-2">UK Sizes • Free Shipping ≥ ₹15,000</p>
+            </div>
+
+            <div>
+              <p className="font-grotesk text-xs text-white/70">Price</p>
+              <p className="font-display font-extrabold text-3xl text-white mt-0.5">
+                {formatInr(heroProduct.priceInr)}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2.5 max-w-[240px]">
+              <button
+                type="button"
+                onClick={handleHeroAddToCart}
+                style={{ backgroundColor: theme.accent, color: theme.btnText }}
+                className="w-full py-3.5 rounded font-grotesk font-extrabold text-xs tracking-[0.18em] uppercase hover:brightness-110 transition-all shadow-lg"
+              >
+                ADD TO CART
+              </button>
+
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  onClick={() => openCustomizerFor(heroProduct.id)}
+                  className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-white/80 hover:text-white"
+                >
+                  <Sliders className="w-3 h-3" />
+                  <span>CUSTOMISE 3D</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('product', heroProduct.id)}
+                  className="font-mono text-[10px] uppercase tracking-wider text-white/80 hover:text-white"
+                >
+                  DETAILS →
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 w-full pb-6 flex items-center justify-between">
-          <a
-            href="#collection"
-            className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors"
-          >
-            <ChevronDown className="w-4 h-4 animate-bounce text-[#FF5500]" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em]">Scroll to Explore</span>
-          </a>
-
-          <button
-            onClick={() => navigate('product', heroProduct.id)}
-            className="glass-panel px-4 py-2 rounded-full flex items-center gap-3 hover:border-[#FF5500] transition-colors"
-          >
-            <span className="font-mono text-[11px] text-zinc-200">
-              {heroProduct.name} • {formatInr(heroProduct.priceInr)}
-            </span>
-            <span className="font-mono text-[11px] text-[#FF5500] uppercase">Inspect 360° →</span>
-          </button>
-        </div>
+        {/* Seamless fade edge into below-the-fold dark sections */}
+        <div className="pointer-events-none h-10 bg-gradient-to-b from-transparent to-[#070709]" />
       </section>
 
-      {/* 2. UNIFIED FEATURED COLLECTION (Trending / Best Sellers / Limited) */}
-      <section id="collection" className="reveal-section py-20 border-t border-white/[0.06]">
+      {/* 2. UNIFIED FEATURED COLLECTION */}
+      <section id="collection" className="py-20 border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
@@ -263,7 +366,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 3. EXPLORE COLLECTIONS */}
-      <section className="reveal-section py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
+      <section className="py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">
@@ -289,10 +392,7 @@ export const LandingPage: React.FC = () => {
                   <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{cat.description}</p>
                 </div>
                 <div className="mt-6 flex items-center justify-between">
-                  <span
-                    className="w-8 h-1 rounded-full"
-                    style={{ backgroundColor: cat.accentColor }}
-                  />
+                  <span className="w-8 h-1 rounded-full" style={{ backgroundColor: cat.accentColor }} />
                   <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
                 </div>
               </button>
@@ -302,9 +402,8 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 4. CUSTOMISE + LIMITED EDITION DROP */}
-      <section className="reveal-section py-20 border-t border-white/[0.06] lab-grid">
+      <section className="py-20 border-t border-white/[0.06] lab-grid">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Custom Studio Card */}
           <div className="lg:col-span-6 rounded-3xl border border-white/10 bg-gradient-to-br from-[#121218] via-[#171210] to-[#0E0E13] p-8 sm:p-10 flex flex-col justify-between">
             <div>
               <span className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest">
@@ -320,16 +419,15 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
             <div className="mt-8">
-              <MagneticButton
+              <button
                 onClick={() => openCustomizerFor(products[0].id)}
                 className="px-7 py-3.5 rounded-xl bg-[#B6FF00] hover:bg-[#c8ff3b] text-black font-grotesk font-bold text-sm tracking-wider uppercase shadow-[0_0_28px_rgba(182,255,0,0.28)]"
               >
                 LAUNCH 3D CUSTOM STUDIO →
-              </MagneticButton>
+              </button>
             </div>
           </div>
 
-          {/* Limited Drop Card */}
           <div className="lg:col-span-6 rounded-3xl border border-[#B6FF00]/25 bg-gradient-to-br from-[#0F110D] to-[#09090C] p-8 sm:p-10 flex flex-col sm:flex-row items-center gap-6">
             <div className="flex-1">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B6FF00]/10 border border-[#B6FF00]/30 font-mono text-[10px] text-[#B6FF00] uppercase mb-3">
@@ -364,7 +462,10 @@ export const LandingPage: React.FC = () => {
                 CLAIM PAIR — {formatInr(limitedDrop.priceInr)}
               </button>
             </div>
-            <div className="w-44 h-36 sm:w-48 sm:h-40 shrink-0 group cursor-pointer" onClick={() => navigate('product', limitedDrop.id)}>
+            <div
+              className="w-44 h-36 sm:w-48 sm:h-40 shrink-0 group cursor-pointer"
+              onClick={() => navigate('product', limitedDrop.id)}
+            >
               <ShoeThumbnail3D
                 config={limitedDrop.defaultConfig}
                 silhouette={limitedDrop.silhouette}
@@ -376,13 +477,11 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 5. BRAND STORY */}
-      <section className="reveal-section py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
+      <section className="py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6">
-              <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">
-                Our DNA
-              </p>
+              <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">Our DNA</p>
               <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
                 ENGINEERED LIKE <br />
                 HYPERCARS.
@@ -395,26 +494,11 @@ export const LandingPage: React.FC = () => {
             </div>
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                {
-                  icon: Cpu,
-                  title: '3D Biomechanics',
-                  desc: 'Parametric lattice midsoles tuned per UK size.',
-                },
-                {
-                  icon: Zap,
-                  title: '92% Energy Return',
-                  desc: 'Dual-chamber nitrogen pods with forged carbon shank.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Zero-Defect Craft',
-                  desc: 'Serialized QC inspection on every custom & drop pair.',
-                },
+                { icon: Cpu, title: '3D Biomechanics', desc: 'Parametric lattice midsoles tuned per UK size.' },
+                { icon: Zap, title: '92% Energy Return', desc: 'Dual-chamber nitrogen pods with forged carbon shank.' },
+                { icon: ShieldCheck, title: 'Zero-Defect Craft', desc: 'Serialized QC inspection on every custom & drop pair.' },
               ].map((item) => (
-                <div
-                  key={item.title}
-                  className="p-5 rounded-2xl bg-[#111117] border border-white/[0.08]"
-                >
+                <div key={item.title} className="p-5 rounded-2xl bg-[#111117] border border-white/[0.08]">
                   <item.icon className="w-6 h-6 text-[#FF5500] mb-3" />
                   <h3 className="font-grotesk font-bold text-sm text-white">{item.title}</h3>
                   <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{item.desc}</p>
@@ -426,7 +510,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 6. CUSTOMER REVIEWS */}
-      <section className="reveal-section py-20 border-t border-white/[0.06]">
+      <section className="py-20 border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
@@ -468,7 +552,7 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 7. NEWSLETTER SUBSCRIPTION */}
-      <section className="reveal-section py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
+      <section className="py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">
             Private Drop Access
@@ -481,10 +565,7 @@ export const LandingPage: React.FC = () => {
             materials.
           </p>
 
-          <form
-            onSubmit={handleNewsletter}
-            className="mt-7 flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
-          >
+          <form onSubmit={handleNewsletter} className="mt-7 flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
             <input
               type="email"
               required

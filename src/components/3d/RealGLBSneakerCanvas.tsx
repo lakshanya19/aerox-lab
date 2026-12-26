@@ -80,7 +80,7 @@ const GLBShoeMesh: React.FC<GLBShoeMeshProps> = ({
   useEffect(() => {
     if (!shoeMaterial?.map?.image) return;
     const img = shoeMaterial.map.image as HTMLImageElement | ImageBitmap;
-    const maxDim = 1024;
+    const maxDim = 512;
     const iw = 'width' in img ? img.width : 1024;
     const ih = 'height' in img ? img.height : 1024;
     const scale = Math.min(1, maxDim / Math.max(iw, ih));

@@ -33,7 +33,7 @@ function initContext(): Promise<SnapshotContext> {
       alpha: true,
       preserveDrawingBuffer: true,
     });
-    renderer.setSize(640, 480);
+    renderer.setSize(512, 384);
     renderer.setPixelRatio(1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -59,7 +59,7 @@ function initContext(): Promise<SnapshotContext> {
     fill.position.set(0, -3, 2);
     scene.add(fill);
 
-    const camera = new THREE.PerspectiveCamera(35, 640 / 480, 0.05, 30);
+    const camera = new THREE.PerspectiveCamera(35, 512 / 384, 0.05, 30);
 
     const loader = new GLTFLoader();
     loader.load(
@@ -93,7 +93,7 @@ function initContext(): Promise<SnapshotContext> {
         const img = mat.map.image as HTMLImageElement | ImageBitmap;
         const iw = 'width' in img ? img.width : 512;
         const ih = 'height' in img ? img.height : 512;
-        const scale = Math.min(1, 768 / Math.max(iw, ih));
+        const scale = Math.min(1, 512 / Math.max(iw, ih));
         const w = Math.round(iw * scale);
         const h = Math.round(ih * scale);
 
@@ -172,7 +172,7 @@ export function renderGlbSnapshot(
         ctx.camera.lookAt(0, -0.02, 0);
 
         ctx.renderer.render(ctx.scene, ctx.camera);
-        const url = ctx.renderer.domElement.toDataURL('image/png');
+        const url = ctx.renderer.domElement.toDataURL('image/webp', 0.86);
         snapshotCache.set(key, url);
         resolve(url);
       })
