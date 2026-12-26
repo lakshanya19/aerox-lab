@@ -12,6 +12,7 @@ import { ShoeColorConfig, ShoeMaterial, UK_SIZES } from '../../types';
 import { formatInr } from '../../utils/format';
 import { CameraAngle } from '../3d/SneakerCanvas';
 import { RealisticShoeStage } from '../3d/RealisticShoeStage';
+import { ShoeThumbnail3D } from '../common/ShoeThumbnail3D';
 import { MagneticButton } from '../common/MagneticButton';
 
 const MATERIALS: { id: ShoeMaterial; label: string; tag: string }[] = [
@@ -207,35 +208,30 @@ export const CustomizerStudio: React.FC = () => {
                 >
                   3/4 HERO
                 </button>
-                {ANGLES.map((a) => {
-                  const thumb = product.angleImages?.[a.id as keyof typeof product.angleImages];
-                  return (
-                    <button
-                      key={a.id}
-                      onClick={() => setAngle(a.id)}
-                      className={`flex flex-col items-center gap-1 p-1.5 rounded-xl border transition-all min-w-[58px] ${
-                        angle === a.id
-                          ? 'border-[#FF5500] bg-[#FF5500]/15 shadow-[0_0_14px_rgba(255,85,0,0.3)]'
-                          : 'border-white/10 bg-white/[0.03] hover:border-white/30'
+                {ANGLES.map((a) => (
+                  <button
+                    key={a.id}
+                    onClick={() => setAngle(a.id)}
+                    className={`flex flex-col items-center gap-1 p-1.5 rounded-xl border transition-all min-w-[62px] ${
+                      angle === a.id
+                        ? 'border-[#FF5500] bg-[#FF5500]/15 shadow-[0_0_14px_rgba(255,85,0,0.3)]'
+                        : 'border-white/10 bg-white/[0.03] hover:border-white/30'
+                    }`}
+                  >
+                    <ShoeThumbnail3D
+                      config={config}
+                      angle={a.id as 'side' | 'top' | 'heel' | 'sole'}
+                      className="w-12 h-8 rounded-md"
+                    />
+                    <span
+                      className={`text-[10px] font-mono ${
+                        angle === a.id ? 'text-[#FF5500] font-bold' : 'text-zinc-300'
                       }`}
                     >
-                      {thumb && (
-                        <img
-                          src={thumb}
-                          alt={a.label}
-                          className="w-11 h-7 object-cover rounded-md bg-black"
-                        />
-                      )}
-                      <span
-                        className={`text-[10px] font-mono ${
-                          angle === a.id ? 'text-[#FF5500] font-bold' : 'text-zinc-300'
-                        }`}
-                      >
-                        {a.label}
-                      </span>
-                    </button>
-                  );
-                })}
+                      {a.label}
+                    </span>
+                  </button>
+                ))}
               </div>
               <span className="font-mono text-[10px] text-zinc-500 hidden sm:inline">
                 LIVE PIXEL RECOLOR • CLICK CALLOUTS

@@ -1,42 +1,63 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShoeColorConfig, ShoeSilhouette } from '../../types';
+import { renderGlbSnapshot } from '../../lib/glbSnapshotter';
 
 interface ShoeThumbnail3DProps {
   config: ShoeColorConfig;
   silhouette?: ShoeSilhouette;
   fallbackImage?: string;
+  angle?: 'card' | 'side' | 'top' | 'heel' | 'sole';
   className?: string;
 }
 
 /**
- * Renders photorealistic studio sneaker photography when available,
- * with a clean studio fallback if a custom product has no uploaded image yet.
+ * Renders a cached studio snapshot directly from aerox-shoe.glb matching the exact
+ * colorway & material — keeping every card, cart item, wishlist item, and search
+ * result 100% consistent with the Hero and interactive 360° viewer.
  */
 export const ShoeThumbnail3D: React.FC<ShoeThumbnail3DProps> = ({
-  fallbackImage,
+  config,
+  angle = 'card',
   className = 'w-full h-48',
 }) => {
-  if (fallbackImage) {
-    return (
-      <div className={`relative ${className} overflow-hidden rounded-xl bg-[#0D0D12]`}>
-        <img
-          src={fallbackImage}
-          alt="AEROX LAB sneaker"
-          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D0D12]/80 via-transparent to-[#0D0D12]/25" />
-      </div>
-    );
-  }
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+
+  const key = `${angle}|${config.upper}|${config.sole}|${config.laces}|${config.logo}|${config.heel}|${config.sidePanel}|${config.material}`;
+
+  useEffect(() => {
+    let active = true;
+    renderGlbSnapshot(config, angle)
+      .then((url) => {
+        if (active) setDataUrl(url);
+      })
+      .catch(() => {
+        // Leave shimmer placeholder if WebGL is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, [key]);
 
   return (
     <div
-      className={`${className} rounded-xl bg-gradient-to-br from-[#14141A] to-[#09090C] border border-white/5 flex items-center justify-center`}
+      className={`relative ${className} overflow-hidden rounded-xl flex items-center justify-center bg-gradient-to-b from-[#121218] to-[#08080B]`}
     >
-      <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-        3D STUDIO ASSET
-      </span>
+      {/* Subtle colorway rim glow behind the 3D sneaker render */}
+      <div
+        className="pointer-events-none absolute w-[70%] h-[55%] rounded-full blur-2xl opacity-25 transition-colors duration-300"
+        style={{ backgroundColor: config.sole }}
+      />
+
+      {dataUrl ? (
+        <img
+          src={dataUrl}
+          alt="AEROX LAB 3D sneaker"
+          draggable={false}
+          className="relative z-10 w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-1"
+        />
+      ) : (
+        <div className="relative z-10 w-8 h-8 rounded-full border-2 border-[#FF5500]/30 border-t-[#FF5500] animate-spin" />
+      )}
     </div>
   );
 };

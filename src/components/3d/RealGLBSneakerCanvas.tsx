@@ -10,104 +10,13 @@ import {
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { Pause, Play, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import { ShoeColorConfig, ShoeMaterial } from '../../types';
+import { ShoeColorConfig } from '../../types';
 import { CameraAngle } from './SneakerCanvas';
+import { getMaterialTuning, recolorGlbTexture, TextureSource } from '../../lib/glbTexture';
 
 const GLB_URL = '/models/aerox-shoe.glb';
 
 useGLTF.preload(GLB_URL);
-
-function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '');
-  const n = parseInt(clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
-  const rn = r / 255;
-  const gn = g / 255;
-  const bn = b / 255;
-  const max = Math.max(rn, gn, bn);
-  const min = Math.min(rn, gn, bn);
-  const l = (max + min) / 2;
-  let h = 0;
-  let s = 0;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case rn:
-        h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
-        break;
-      case gn:
-        h = ((bn - rn) / d + 2) / 6;
-        break;
-      case bn:
-        h = ((rn - gn) / d + 4) / 6;
-        break;
-    }
-  }
-  return [h * 360, s, l];
-}
-
-/**
- * Photorealistic luminance-preserving pigment remap onto the GLB's scanned UV texture.
- * Every stitch, mesh pore, suede fiber, and midsole pebble stays 100% sharp in 360°.
- */
-function pigmentMap(
-  lum: number,
-  targetRgb: [number, number, number],
-  boost = 1.0,
-  baseRange = 0.45
-): [number, number, number] {
-  const targetLum = (0.299 * targetRgb[0] + 0.587 * targetRgb[1] + 0.114 * targetRgb[2]) / 255;
-  // Normalize around island's native base luminance so dark suede & bright foam both tint accurately
-  const rel = Math.max(0.18, Math.min(1.45, (lum / Math.max(0.08, baseRange)) * boost));
-  let r = targetRgb[0] * rel;
-  let g = targetRgb[1] * rel;
-  let b = targetRgb[2] * rel;
-
-  // Preserve subtle dark weave shadows & prevent flat clipping
-  if (targetLum < 0.18) {
-    const grain = Math.pow(clamp01(lum / Math.max(0.1, baseRange)), 0.85);
-    r = targetRgb[0] * 0.55 + grain * 42;
-    g = targetRgb[1] * 0.55 + grain * 42;
-    b = targetRgb[2] * 0.55 + grain * 42;
-  }
-
-  return [
-    Math.max(0, Math.min(255, r)),
-    Math.max(0, Math.min(255, g)),
-    Math.max(0, Math.min(255, b)),
-  ];
-}
-
-function getMaterialTuning(material: ShoeMaterial): {
-  roughness: number;
-  metalness: number;
-  envIntensity: number;
-} {
-  switch (material) {
-    case 'carbon-mesh':
-      return { roughness: 0.58, metalness: 0.28, envIntensity: 1.5 };
-    case 'matte-leather':
-      return { roughness: 0.46, metalness: 0.08, envIntensity: 1.25 };
-    case 'engineered-knit':
-      return { roughness: 0.92, metalness: 0.02, envIntensity: 0.95 };
-    case 'ballistic-nylon':
-      return { roughness: 0.68, metalness: 0.18, envIntensity: 1.35 };
-  }
-}
-
-interface TextureSource {
-  data: ImageData;
-  w: number;
-  h: number;
-}
 
 const ANGLE_CAMERA_POS: Record<CameraAngle | 'front', [number, number, number]> = {
   hero: [2.05, 0.85, 2.45],
@@ -117,85 +26,6 @@ const ANGLE_CAMERA_POS: Record<CameraAngle | 'front', [number, number, number]> 
   heel: [-3.3, 0.65, 0.15],
   sole: [0.15, -3.15, 1.0],
 };
-
-function recolorGlbTexture(src: TextureSource, config: ShoeColorConfig): HTMLCanvasElement {
-  const { w, h } = src;
-  const out = new ImageData(new Uint8ClampedArray(src.data.data), w, h);
-  const d = out.data;
-
-  const upperRgb = hexToRgb(config.upper);
-  const soleRgb = hexToRgb(config.sole);
-  const lacesRgb = hexToRgb(config.laces);
-  const logoRgb = hexToRgb(config.logo);
-  const heelRgb = hexToRgb(config.heel);
-  const sideRgb = hexToRgb(config.sidePanel);
-
-  for (let y = 0; y < h; y++) {
-    const ny = y / h;
-    for (let x = 0; x < w; x++) {
-      const nx = x / w;
-      const idx = (y * w + x) * 4;
-      const r = d[idx];
-      const g = d[idx + 1];
-      const b = d[idx + 2];
-      const [hue, sat, lum] = rgbToHsl(r, g, b);
-
-      // 1. Tongue Logo Double-Slash Emblem (exact UV island at x: 0.25..0.34, y: 0.27..0.40)
-      if (nx > 0.255 && nx < 0.335 && ny > 0.275 && ny < 0.4 && sat > 0.25 && hue > 170 && hue < 235) {
-        const [nr, ng, nb] = pigmentMap(lum, logoRgb, 1.35, 0.34);
-        d[idx] = nr;
-        d[idx + 1] = ng;
-        d[idx + 2] = nb;
-        continue;
-      }
-
-      // 2. MIDSOLE / OUTSOLE (bright white-grey pebbled rubber/foam island in diffuseMidnight.jpg)
-      if (sat < 0.14 && lum > 0.6) {
-        const [nr, ng, nb] = pigmentMap(lum, soleRgb, 1.0, 0.88);
-        d[idx] = nr;
-        d[idx + 1] = ng;
-        d[idx + 2] = nb;
-        continue;
-      }
-
-      // 3. DEEP NAVY / BLACK EYELETS, LACES & TRIM (very dark blue UV islands)
-      if (hue >= 170 && hue <= 238 && sat > 0.24 && lum < 0.22) {
-        const [nr, ng, nb] = pigmentMap(lum, lacesRgb, 1.15, 0.18);
-        d[idx] = nr;
-        d[idx + 1] = ng;
-        d[idx + 2] = nb;
-        continue;
-      }
-
-      // 4. UPPER KNIT MESH (vibrant blue woven mesh UV island)
-      if (hue >= 170 && hue <= 238 && sat > 0.24 && lum >= 0.22) {
-        const [nr, ng, nb] = pigmentMap(lum, upperRgb, 1.05, 0.42);
-        d[idx] = nr;
-        d[idx + 1] = ng;
-        d[idx + 2] = nb;
-        continue;
-      }
-
-      // 5. SUEDE HEEL & SIDE PANEL OVERLAYS (mid-dark neutral charcoal suede islands)
-      if (sat < 0.18 && lum <= 0.6) {
-        // Rightmost rear suede block maps cleanly to heel; remaining overlays map to sidePanel
-        const isHeelIsland = nx > 0.72 && ny > 0.45;
-        const target = isHeelIsland ? heelRgb : sideRgb;
-        const [nr, ng, nb] = pigmentMap(lum, target, 1.05, 0.22);
-        d[idx] = nr;
-        d[idx + 1] = ng;
-        d[idx + 2] = nb;
-      }
-    }
-  }
-
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  ctx.putImageData(out, 0, 0);
-  return canvas;
-}
 
 interface GLBShoeMeshProps {
   config: ShoeColorConfig;
@@ -456,7 +286,7 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
 
       {/* Top HUD Controls */}
       {showControls && (
-        <div className="absolute top-4 left-4 right-40 z-20 flex items-center justify-between gap-2 pointer-events-none">
+        <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
           <div className="flex items-center gap-1.5 pointer-events-auto">
             <button
               type="button"
