@@ -15,7 +15,7 @@ import {
 import { useStore } from '../../store/useStore';
 import { UK_SIZES } from '../../types';
 import { formatInr } from '../../utils/format';
-import { RealGLBSneakerCanvas } from '../3d/RealGLBSneakerCanvas';
+import { RealisticShoeStage } from '../3d/RealisticShoeStage';
 import { ProductCard } from '../common/ProductCard';
 import { ShoeThumbnail3D } from '../common/ShoeThumbnail3D';
 
@@ -33,34 +33,34 @@ function getStageTheme(soleHex: string): { bg: string; accent: string; btnText: 
   const s = soleHex.toLowerCase();
   if (s === '#b6ff00') {
     return {
-      bg: 'linear-gradient(135deg, #273d32 0%, #1c2c24 55%, #111b16 100%)',
+      bg: 'radial-gradient(ellipse 68% 62% at 50% 52%, #1d2d25 0%, #0d1310 58%, #070709 100%)',
       accent: '#B6FF00',
       btnText: '#0A100D',
     };
   }
   if (s === '#ff5500') {
     return {
-      bg: 'linear-gradient(135deg, #2f201a 0%, #1d1514 55%, #0f0d0e 100%)',
+      bg: 'radial-gradient(ellipse 68% 62% at 50% 52%, #241612 0%, #0f0b0a 58%, #070709 100%)',
       accent: '#FF6A1F',
       btnText: '#0B0908',
     };
   }
   if (s === '#111115' || s === '#18181d') {
     return {
-      bg: 'linear-gradient(135deg, #24332a 0%, #17201b 55%, #0c100e 100%)',
+      bg: 'radial-gradient(ellipse 68% 62% at 50% 52%, #1b2821 0%, #0b100d 58%, #070709 100%)',
       accent: '#B6FF00',
       btnText: '#0A100D',
     };
   }
   if (s === '#c9cdd4' || s === '#e4e4e7') {
     return {
-      bg: 'linear-gradient(135deg, #2a3038 0%, #1b2026 55%, #0e1115 100%)',
+      bg: 'radial-gradient(ellipse 68% 62% at 50% 52%, #20262d 0%, #0e1115 58%, #070709 100%)',
       accent: '#D8DCE3',
       btnText: '#0B0D10',
     };
   }
   return {
-    bg: 'linear-gradient(135deg, #263830 0%, #18231e 55%, #0e1411 100%)',
+    bg: 'radial-gradient(ellipse 68% 62% at 50% 52%, #1c2822 0%, #0c110f 58%, #070709 100%)',
     accent: '#B6FF00',
     btnText: '#0A100D',
   };
@@ -243,24 +243,27 @@ export const LandingPage: React.FC = () => {
             )}
           </div>
 
-          {/* CENTER: Live Transparent 360° PBR Sneaker */}
-          <div className="lg:col-span-6 relative h-[360px] sm:h-[460px] lg:h-[580px] order-1 lg:order-2 flex items-center justify-center">
+          {/* CENTER: Seamless Floating Real Photorealistic Sneaker (zero box, zero plastic CG!) */}
+          <div className="lg:col-span-6 relative h-[360px] sm:h-[460px] lg:h-[560px] order-1 lg:order-2 flex items-center justify-center">
             <div className="pointer-events-none absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[92%] max-w-[560px] h-[72px] rounded-[100%] border border-white/25" />
 
             <div className="relative z-10 w-full h-full">
-              <RealGLBSneakerCanvas
+              <RealisticShoeStage
+                image={heroProduct.fallbackImage}
+                angleImages={heroProduct.angleImages}
+                name={heroProduct.name}
                 config={activeConfig}
+                defaultConfig={heroProduct.defaultConfig}
                 accentColor={theme.accent}
-                angle="hero"
-                autoRotateDefault={true}
+                mouseParallax={true}
+                autoFloat={true}
                 showControls={false}
-                transparentBg={true}
               />
             </div>
 
             <div className="pointer-events-none absolute bottom-[5.5%] left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center gap-2 text-white text-xs font-mono">
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span className="text-[9px] tracking-widest uppercase">360°</span>
+              <span className="text-[9px] tracking-widest uppercase">TILT</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -566,6 +569,7 @@ export const LandingPage: React.FC = () => {
               <div className="w-20 h-16 shrink-0 hidden sm:block">
                 <ShoeThumbnail3D
                   config={limitedDrop.defaultConfig}
+                  fallbackImage={limitedDrop.fallbackImage}
                   silhouette={limitedDrop.silhouette}
                   className="w-full h-full"
                 />
