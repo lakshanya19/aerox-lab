@@ -6,8 +6,15 @@ export const Footer: React.FC = () => {
   const { navigate } = useStore();
 
   return (
-    <footer className="border-t border-white/10 bg-[#050507] pt-16 pb-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#050507] pt-16 pb-10">
+      <img
+        src="/images/shoes/editorial-sole-divider.jpg"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-[0.07]"
+      />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5 mb-4">

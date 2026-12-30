@@ -21,22 +21,49 @@ import { ShoeThumbnail3D } from '../common/ShoeThumbnail3D';
 
 type ShowcaseFilter = 'all' | 'trending' | 'best' | 'limited';
 
-/** Rich editorial backdrop tint that transitions smoothly with each sneaker */
+const COLLECTION_IMAGES: Record<string, string> = {
+  'cat-running': '/images/shoes/nx-700.jpg',
+  'cat-street': '/images/shoes/vx-9.jpg',
+  'cat-basketball': '/images/shoes/kinetix-hi.jpg',
+  'cat-minimal': '/images/shoes/zero-g.jpg',
+  'cat-limited': '/images/shoes/obsidian-x.jpg',
+};
+
 function getStageTheme(soleHex: string): { bg: string; accent: string; btnText: string } {
   const s = soleHex.toLowerCase();
   if (s === '#b6ff00') {
-    return { bg: 'linear-gradient(135deg, #273d32 0%, #1c2c24 55%, #111b16 100%)', accent: '#B6FF00', btnText: '#0A100D' };
+    return {
+      bg: 'linear-gradient(135deg, #273d32 0%, #1c2c24 55%, #111b16 100%)',
+      accent: '#B6FF00',
+      btnText: '#0A100D',
+    };
   }
   if (s === '#ff5500') {
-    return { bg: 'linear-gradient(135deg, #2f201a 0%, #1d1514 55%, #0f0d0e 100%)', accent: '#FF6A1F', btnText: '#0B0908' };
+    return {
+      bg: 'linear-gradient(135deg, #2f201a 0%, #1d1514 55%, #0f0d0e 100%)',
+      accent: '#FF6A1F',
+      btnText: '#0B0908',
+    };
   }
   if (s === '#111115' || s === '#18181d') {
-    return { bg: 'linear-gradient(135deg, #24332a 0%, #17201b 55%, #0c100e 100%)', accent: '#B6FF00', btnText: '#0A100D' };
+    return {
+      bg: 'linear-gradient(135deg, #24332a 0%, #17201b 55%, #0c100e 100%)',
+      accent: '#B6FF00',
+      btnText: '#0A100D',
+    };
   }
   if (s === '#c9cdd4' || s === '#e4e4e7') {
-    return { bg: 'linear-gradient(135deg, #2a3038 0%, #1b2026 55%, #0e1115 100%)', accent: '#D8DCE3', btnText: '#0B0D10' };
+    return {
+      bg: 'linear-gradient(135deg, #2a3038 0%, #1b2026 55%, #0e1115 100%)',
+      accent: '#D8DCE3',
+      btnText: '#0B0D10',
+    };
   }
-  return { bg: 'linear-gradient(135deg, #263830 0%, #18231e 55%, #0e1411 100%)', accent: '#B6FF00', btnText: '#0A100D' };
+  return {
+    bg: 'linear-gradient(135deg, #263830 0%, #18231e 55%, #0e1411 100%)',
+    accent: '#B6FF00',
+    btnText: '#0A100D',
+  };
 }
 
 export const LandingPage: React.FC = () => {
@@ -125,25 +152,33 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="bg-[#070709]">
-      {/* 1. SEAMLESS EDITORIAL FULL-SCREEN 3D HERO STAGE */}
+      {/* 1. SEAMLESS EDITORIAL 3D HERO WITH SUBTLE MACRO SNEAKER TEXTURE BACKDROP */}
       <section
         className="relative min-h-screen overflow-hidden flex flex-col justify-between transition-all duration-700"
         style={{ background: theme.bg }}
       >
-        {/* Giant Subtle Background Watermark Wordmark (depth layer behind floating sneaker) */}
+        {/* Subtle Real Macro Sneaker Texture Layered Behind Hero */}
+        <img
+          src="/images/shoes/editorial-sole-divider.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-[0.14] mix-blend-luminosity scale-105"
+        />
+
+        {/* Giant Subtle Watermark Wordmark */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none">
-          <span className="font-display font-extrabold text-[22vw] leading-none tracking-tighter text-white/[0.035] whitespace-nowrap">
+          <span className="font-display font-extrabold text-[22vw] leading-none tracking-tighter text-white/[0.04] whitespace-nowrap">
             AEROX
           </span>
         </div>
 
-        {/* Soft Seamless Bottom Studio Radial Glow */}
+        {/* Soft Studio Radial Glow */}
         <div
           className="pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 w-[560px] h-[360px] rounded-full blur-[130px] opacity-25 transition-colors duration-700"
           style={{ backgroundColor: theme.accent }}
         />
 
-        {/* Vertical SCROLL DOWN cue on far left edge */}
+        {/* Vertical SCROLL DOWN cue */}
         <a
           href="#collection"
           className="hidden lg:flex items-center gap-2 absolute left-7 bottom-24 z-20 -rotate-90 origin-left text-[10px] font-mono tracking-[0.28em] text-white/70 hover:text-white transition-colors"
@@ -153,21 +188,20 @@ export const LandingPage: React.FC = () => {
 
         {/* Main 3-Column Editorial Stage */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 pt-20 pb-8">
-          {/* LEFT: Product Title, Subtitle & PREV / NEXT Switcher */}
+          {/* LEFT: Product Title, Subtitle & PREV / NEXT */}
           <div className="lg:col-span-3 z-20 space-y-4 order-2 lg:order-1">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/65">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/70">
                 {heroProduct.categoryName}
               </p>
               <h1 className="font-display font-extrabold text-3xl sm:text-4xl xl:text-[42px] leading-[0.98] text-white mt-1.5 uppercase">
                 {heroProduct.name}
               </h1>
-              <p className="text-xs text-white/70 mt-3 leading-relaxed max-w-[260px]">
+              <p className="text-xs text-white/75 mt-3 leading-relaxed max-w-[260px]">
                 {heroProduct.subtitle}. Drag to orbit 360° or switch models seamlessly.
               </p>
             </div>
 
-            {/* PREV / NEXT Controls matching reference */}
             <div className="flex items-center gap-5 pt-4">
               <button
                 type="button"
@@ -177,7 +211,7 @@ export const LandingPage: React.FC = () => {
                 <span className="font-grotesk text-[11px] font-semibold tracking-[0.18em]">PREV</span>
                 <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
               </button>
-              <span className="font-mono text-[11px] text-white/40">
+              <span className="font-mono text-[11px] text-white/45">
                 {String(heroIdx + 1).padStart(2, '0')} / {String(products.length).padStart(2, '0')}
               </span>
               <button
@@ -190,7 +224,6 @@ export const LandingPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Colorway Swatches */}
             {heroProduct.colorways.length > 1 && (
               <div className="flex items-center gap-2 pt-2">
                 {heroProduct.colorways.map((cw, idx) => (
@@ -210,12 +243,10 @@ export const LandingPage: React.FC = () => {
             )}
           </div>
 
-          {/* CENTER: Seamless Floating 360° Hyper-Realistic PBR Sneaker (ZERO box, ZERO border!) */}
+          {/* CENTER: Live Transparent 360° PBR Sneaker */}
           <div className="lg:col-span-6 relative h-[360px] sm:h-[460px] lg:h-[580px] order-1 lg:order-2 flex items-center justify-center">
-            {/* Sleek Elliptical Turntable Track Ring beneath the shoe */}
             <div className="pointer-events-none absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[92%] max-w-[560px] h-[72px] rounded-[100%] border border-white/25" />
 
-            {/* Live Transparent 3D PBR Sneaker Canvas */}
             <div className="relative z-10 w-full h-full">
               <RealGLBSneakerCanvas
                 config={activeConfig}
@@ -227,7 +258,6 @@ export const LandingPage: React.FC = () => {
               />
             </div>
 
-            {/* Minimal `< >` Drag-to-Orbit Pill on the bottom ring arc */}
             <div className="pointer-events-none absolute bottom-[5.5%] left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center gap-2 text-white text-xs font-mono">
               <ChevronLeft className="w-3.5 h-3.5" />
               <span className="text-[9px] tracking-widest uppercase">360°</span>
@@ -235,7 +265,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT: Clean Size Grid, Price & Solid ADD TO CART CTA */}
+          {/* RIGHT: Size Grid, Price & ADD TO CART */}
           <div className="lg:col-span-3 z-20 space-y-5 order-3">
             <div>
               <h2 className="font-display font-bold text-2xl text-white mb-3">Size</h2>
@@ -263,7 +293,9 @@ export const LandingPage: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="font-mono text-[10px] text-white/55 mt-2">UK Sizes • Free Shipping ≥ ₹15,000</p>
+              <p className="font-mono text-[10px] text-white/60 mt-2">
+                UK Sizes • Free Shipping ≥ ₹15,000
+              </p>
             </div>
 
             <div>
@@ -304,13 +336,43 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Seamless fade edge into below-the-fold dark sections */}
         <div className="pointer-events-none h-10 bg-gradient-to-b from-transparent to-[#070709]" />
       </section>
 
+      {/* CINEMATIC MACRO SNEAKER SECTION DIVIDER */}
+      <div className="relative h-36 sm:h-48 w-full overflow-hidden border-y border-white/[0.07]">
+        <img
+          src="/images/shoes/editorial-sole-divider.jpg"
+          alt="Macro sneaker leather stitching, breathable mesh, and rubber midsole"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070709] via-[#070709]/45 to-[#070709]" />
+        <div className="absolute inset-0 flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-8">
+          <div>
+            <p className="font-mono text-[10px] text-[#FF5500] uppercase tracking-[0.26em]">
+              01 // MATERIAL PRECISION
+            </p>
+            <p className="font-display font-bold text-lg sm:text-2xl text-white mt-1">
+              TUMBLED LEATHER · WOVEN MESH · SCULPTED RUBBER
+            </p>
+          </div>
+          <span className="hidden sm:inline-block font-mono text-[11px] text-white/60 tracking-widest uppercase">
+            RETAIL GRADE
+          </span>
+        </div>
+      </div>
+
       {/* 2. UNIFIED FEATURED COLLECTION */}
-      <section id="collection" className="py-20 border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section id="collection" className="relative py-20 overflow-hidden">
+        <img
+          src="/images/shoes/nx-700-sole.jpg"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute -right-24 top-10 w-[560px] opacity-[0.07] rotate-12 mix-blend-screen"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <div className="flex items-center gap-2 font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
@@ -365,7 +427,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. EXPLORE COLLECTIONS */}
+      {/* 3. EXPLORE COLLECTIONS — EVERY CARD BACKED BY REAL SNEAKER PHOTOGRAPHY */}
       <section className="py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
@@ -378,34 +440,62 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {categories.map((cat, idx) => (
-              <button
-                key={cat.id}
-                onClick={() => navigate('showroom')}
-                className="group text-left p-6 rounded-2xl bg-[#101016] border border-white/[0.08] hover:border-[#FF5500]/60 transition-all flex flex-col justify-between min-h-[200px]"
-              >
-                <div>
-                  <span className="font-mono text-[11px] text-zinc-500">0{idx + 1}</span>
-                  <h3 className="font-grotesk font-bold text-lg text-white mt-2 group-hover:text-[#FF5500] transition-colors">
-                    {cat.name}
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{cat.description}</p>
-                </div>
-                <div className="mt-6 flex items-center justify-between">
-                  <span className="w-8 h-1 rounded-full" style={{ backgroundColor: cat.accentColor }} />
-                  <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
-                </div>
-              </button>
-            ))}
+            {categories.map((cat, idx) => {
+              const bgImg = COLLECTION_IMAGES[cat.id] || '/images/shoes/nx-700.jpg';
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => navigate('showroom')}
+                  className="group relative overflow-hidden text-left p-6 rounded-2xl bg-[#101016] border border-white/[0.09] hover:border-[#FF5500]/70 transition-all flex flex-col justify-between min-h-[250px]"
+                >
+                  <img
+                    src={bgImg}
+                    alt={cat.name}
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover object-center opacity-55 group-hover:opacity-75 group-hover:scale-105 transition-all duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/65 to-[#070709]/30" />
+
+                  <div className="relative z-10">
+                    <span className="font-mono text-[11px] text-white/60">0{idx + 1}</span>
+                    <h3 className="font-grotesk font-bold text-lg text-white mt-2 group-hover:text-[#FF5500] transition-colors drop-shadow">
+                      {cat.name}
+                    </h3>
+                  </div>
+
+                  <div className="relative z-10 mt-6 space-y-3">
+                    <p className="text-xs text-zinc-300 leading-relaxed line-clamp-2">
+                      {cat.description}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="w-8 h-1 rounded-full"
+                        style={{ backgroundColor: cat.accentColor }}
+                      />
+                      <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 4. CUSTOMISE + LIMITED EDITION DROP */}
+      {/* 4. PROMOTIONAL PANELS — CRAFTSMANSHIP WORKBENCH & LIMITED DROP */}
       <section className="py-20 border-t border-white/[0.06] lab-grid">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 rounded-3xl border border-white/10 bg-gradient-to-br from-[#121218] via-[#171210] to-[#0E0E13] p-8 sm:p-10 flex flex-col justify-between">
-            <div>
+          {/* Custom Studio Promo Panel backed by real craftsmanship workbench photo */}
+          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl border border-white/10 min-h-[340px] p-8 sm:p-10 flex flex-col justify-between">
+            <img
+              src="/images/shoes/editorial-craft-panel.jpg"
+              alt="Sneaker craftsmanship workbench with real leather swatches, mesh rolls, laces, and outsole molds"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#070709]/92 via-[#070709]/68 to-[#070709]/25" />
+
+            <div className="relative z-10 max-w-md">
               <span className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest">
                 AEROX BESPOKE LAB
               </span>
@@ -413,24 +503,33 @@ export const LandingPage: React.FC = () => {
                 DESIGN YOUR OWN <br />
                 <span className="text-[#FF5500]">1-OF-1 SNEAKER.</span>
               </h2>
-              <p className="text-sm text-zinc-400 mt-4 leading-relaxed max-w-md">
+              <p className="text-sm text-zinc-200 mt-4 leading-relaxed">
                 Swap materials between Carbon Mesh, Matte Leather, 4D Knit, and Ballistic. Tune sole,
                 laces, heel counter, side panel, and logo live in 360°.
               </p>
             </div>
-            <div className="mt-8">
+            <div className="relative z-10 mt-8">
               <button
                 onClick={() => openCustomizerFor(products[0].id)}
-                className="px-7 py-3.5 rounded-xl bg-[#B6FF00] hover:bg-[#c8ff3b] text-black font-grotesk font-bold text-sm tracking-wider uppercase shadow-[0_0_28px_rgba(182,255,0,0.28)]"
+                className="px-7 py-3.5 rounded-xl bg-[#B6FF00] hover:bg-[#c8ff3b] text-black font-grotesk font-bold text-sm tracking-wider uppercase shadow-[0_0_28px_rgba(182,255,0,0.3)]"
               >
                 LAUNCH 3D CUSTOM STUDIO →
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-6 rounded-3xl border border-[#B6FF00]/25 bg-gradient-to-br from-[#0F110D] to-[#09090C] p-8 sm:p-10 flex flex-col sm:flex-row items-center gap-6">
-            <div className="flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B6FF00]/10 border border-[#B6FF00]/30 font-mono text-[10px] text-[#B6FF00] uppercase mb-3">
+          {/* Limited Drop Promo Panel backed by obsidian-x.jpg */}
+          <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border border-[#B6FF00]/25 min-h-[340px] p-8 sm:p-10 flex flex-col justify-between">
+            <img
+              src="/images/shoes/obsidian-x.jpg"
+              alt="Limited Edition Obsidian-X sneaker"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/70 to-[#070709]/45" />
+
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B6FF00]/15 border border-[#B6FF00]/40 font-mono text-[10px] text-[#B6FF00] uppercase mb-3">
                 <Timer className="w-3.5 h-3.5" />
                 <span>LIMITED DROP • 500 PAIRS</span>
               </div>
@@ -446,72 +545,142 @@ export const LandingPage: React.FC = () => {
                 ].map((t) => (
                   <div
                     key={t.label}
-                    className="w-12 py-2 rounded-lg bg-black/60 border border-white/10 text-center font-mono"
+                    className="w-12 py-2 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-center font-mono"
                   >
                     <div className="font-bold text-sm text-white">
                       {String(t.val).padStart(2, '0')}
                     </div>
-                    <div className="text-[9px] text-zinc-500">{t.label}</div>
+                    <div className="text-[9px] text-zinc-400">{t.label}</div>
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between gap-4 mt-6">
               <button
                 onClick={() => navigate('product', limitedDrop.id)}
-                className="mt-5 px-5 py-3 rounded-xl bg-[#FF5500] hover:bg-[#ff681d] text-black font-grotesk font-bold text-xs uppercase tracking-wider"
+                className="px-5 py-3 rounded-xl bg-[#FF5500] hover:bg-[#ff681d] text-black font-grotesk font-bold text-xs uppercase tracking-wider"
               >
                 CLAIM PAIR — {formatInr(limitedDrop.priceInr)}
               </button>
-            </div>
-            <div
-              className="w-44 h-36 sm:w-48 sm:h-40 shrink-0 group cursor-pointer"
-              onClick={() => navigate('product', limitedDrop.id)}
-            >
-              <ShoeThumbnail3D
-                config={limitedDrop.defaultConfig}
-                silhouette={limitedDrop.silhouette}
-                className="w-full h-full"
-              />
+              <div className="w-20 h-16 shrink-0 hidden sm:block">
+                <ShoeThumbnail3D
+                  config={limitedDrop.defaultConfig}
+                  silhouette={limitedDrop.silhouette}
+                  className="w-full h-full"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. BRAND STORY */}
-      <section className="py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
+      {/* FULL-WIDTH GALLERY LINEUP DIVIDER BANNER */}
+      <section className="relative h-[300px] sm:h-[380px] w-full overflow-hidden border-y border-white/[0.08]">
+        <img
+          src="/images/shoes/editorial-lineup-banner.jpg"
+          alt="Full lineup of five authentic AEROX sneakers on charcoal concrete gallery plinth"
+          loading="lazy"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/30 to-[#070709]/65" />
+        <div className="absolute inset-0 flex flex-col items-center justify-between py-10 px-4 text-center">
+          <div>
+            <p className="font-mono text-[11px] text-[#B6FF00] uppercase tracking-[0.25em]">
+              02 // THE COMPLETE ARCHIVE
+            </p>
+            <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2 drop-shadow-lg">
+              BUILT FOR EVERY TERRAIN.
+            </h2>
+          </div>
+          <button
+            onClick={() => navigate('showroom')}
+            className="px-7 py-3.5 rounded-xl bg-white text-black hover:bg-zinc-200 font-grotesk font-bold text-xs tracking-[0.18em] uppercase shadow-2xl"
+          >
+            ENTER FULL SHOWROOM →
+          </button>
+        </div>
+      </section>
+
+      {/* 5. BRAND STORY WITH AUTHENTIC RETAIL PAIR PHOTO */}
+      <section className="py-20 bg-[#0A0A0E]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6">
-              <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">Our DNA</p>
-              <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
-                ENGINEERED LIKE <br />
-                HYPERCARS.
-              </h2>
-              <p className="text-zinc-400 text-sm sm:text-base mt-4 leading-relaxed">
-                AEROX LAB started in Bengaluru with a single obsession: eliminate dead weight and
-                generic silhouettes. Every outsole is wind-tunnel simulated and sculpted from
-                autoclave carbon composites and nitrogen-infused bio-foams.
-              </p>
-            </div>
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                { icon: Cpu, title: '3D Biomechanics', desc: 'Parametric lattice midsoles tuned per UK size.' },
-                { icon: Zap, title: '92% Energy Return', desc: 'Dual-chamber nitrogen pods with forged carbon shank.' },
-                { icon: ShieldCheck, title: 'Zero-Defect Craft', desc: 'Serialized QC inspection on every custom & drop pair.' },
-              ].map((item) => (
-                <div key={item.title} className="p-5 rounded-2xl bg-[#111117] border border-white/[0.08]">
-                  <item.icon className="w-6 h-6 text-[#FF5500] mb-3" />
-                  <h3 className="font-grotesk font-bold text-sm text-white">{item.title}</h3>
-                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{item.desc}</p>
+            <div className="lg:col-span-5">
+              <div className="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                <img
+                  src="/images/shoes/retail-pair.jpg"
+                  alt="Authentic matte off-white leather and charcoal mesh retail sneaker pair"
+                  loading="lazy"
+                  className="w-full h-[320px] sm:h-[380px] object-cover object-center"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 to-transparent flex items-end p-5">
+                  <span className="font-mono text-[10px] text-white/90 tracking-widest uppercase">
+                    TANGIBLE RETAIL CRAFT • FULL-GRAIN LEATHER &amp; MESH
+                  </span>
                 </div>
-              ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">
+                  Our DNA
+                </p>
+                <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
+                  ENGINEERED LIKE <br />
+                  HYPERCARS.
+                </h2>
+                <p className="text-zinc-400 text-sm sm:text-base mt-4 leading-relaxed max-w-xl">
+                  AEROX LAB started in Bengaluru with a single obsession: eliminate dead weight and
+                  generic silhouettes. Every pair blends genuine tumbled leather, woven technical
+                  mesh, and sculpted carbon-rubber tooling.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  {
+                    icon: Cpu,
+                    title: '3D Biomechanics',
+                    desc: 'Parametric lattice midsoles tuned per UK size.',
+                  },
+                  {
+                    icon: Zap,
+                    title: '92% Energy Return',
+                    desc: 'Dual-chamber nitrogen pods with forged carbon shank.',
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: 'Zero-Defect Craft',
+                    desc: 'Serialized QC inspection on every custom & drop pair.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="p-5 rounded-2xl bg-[#111117] border border-white/[0.08]"
+                  >
+                    <item.icon className="w-6 h-6 text-[#FF5500] mb-3" />
+                    <h3 className="font-grotesk font-bold text-sm text-white">{item.title}</h3>
+                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. CUSTOMER REVIEWS */}
-      <section className="py-20 border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      {/* 6. CUSTOMER REVIEWS WITH SUBTLE SNEAKER BACKDROP */}
+      <section className="relative py-20 border-t border-white/[0.06] overflow-hidden">
+        <img
+          src="/images/shoes/nx-700-heel.jpg"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute -left-24 bottom-0 w-[440px] opacity-[0.08] mix-blend-screen"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
               Verified Wearers
@@ -525,7 +694,7 @@ export const LandingPage: React.FC = () => {
             {allReviews.slice(0, 3).map((rev) => (
               <div
                 key={rev.id}
-                className="p-6 rounded-2xl bg-[#0D0D12] border border-white/[0.08] flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-[#0D0D12]/90 backdrop-blur-md border border-white/[0.08] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -551,16 +720,25 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. NEWSLETTER SUBSCRIPTION */}
-      <section className="py-20 bg-[#0A0A0E] border-t border-white/[0.06]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+      {/* 7. NEWSLETTER SUBSCRIPTION WITH FULL-BLEED SNEAKER BACKDROP */}
+      <section className="relative py-24 overflow-hidden border-t border-white/[0.06]">
+        <img
+          src="/images/shoes/editorial-lineup-banner.jpg"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#070709]/80 to-[#070709]/85" />
+
+        <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest mb-2">
             Private Drop Access
           </p>
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
             JOIN THE AEROX LAB LIST
           </h2>
-          <p className="text-sm text-zinc-400 mt-3">
+          <p className="text-sm text-zinc-300 mt-3">
             Get 48-hour early access to numbered collaborations, restocks, and secret customizer
             materials.
           </p>
@@ -572,7 +750,7 @@ export const LandingPage: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@domain.com"
-              className="flex-1 bg-[#121218] border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+              className="flex-1 bg-black/70 backdrop-blur-md border border-white/20 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
             />
             <button
               type="submit"

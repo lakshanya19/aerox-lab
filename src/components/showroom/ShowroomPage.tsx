@@ -43,14 +43,22 @@ export const ShowroomPage: React.FC = () => {
   return (
     <div className="min-h-screen pt-24 pb-20 lab-grid">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Header */}
-        <div className="mb-8">
-          <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
-            AEROX LAB ARCHIVE
-          </p>
-          <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-white">
-            SNEAKER COLLECTION
-          </h1>
+        {/* Editorial Lineup Header Banner */}
+        <div className="relative rounded-3xl overflow-hidden border border-white/10 mb-8 min-h-[200px] sm:min-h-[240px] flex items-end">
+          <img
+            src="/images/shoes/editorial-lineup-banner.jpg"
+            alt="AEROX LAB sneaker collection lineup"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#070709]/92 via-[#070709]/55 to-transparent" />
+          <div className="relative z-10 p-6 sm:p-10">
+            <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">
+              AEROX LAB ARCHIVE
+            </p>
+            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-white">
+              SNEAKER COLLECTION
+            </h1>
+          </div>
         </div>
 
         {/* Filter & Search Bar */}
