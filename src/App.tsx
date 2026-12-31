@@ -27,8 +27,8 @@ const AdminDashboard = lazy(() =>
 );
 
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-[#070709]">
-    <div className="w-8 h-8 rounded-full border-2 border-white/15 border-t-[#FF5500] animate-spin" />
+  <div className="min-h-screen flex items-center justify-center bg-[#040B16]">
+    <div className="w-7 h-7 border border-[#F0D58A]/25 border-t-[#F0D58A] animate-spin" />
   </div>
 );
 
@@ -40,7 +40,7 @@ export function App() {
   }, [syncFromSupabase]);
 
   return (
-    <div className="min-h-screen bg-[#070709] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#040B16] text-[#F8FAFC] flex flex-col">
       <CustomCursor />
       <Navbar />
 

@@ -28,14 +28,12 @@ export const CustomCursor: React.FC = () => {
     <div
       className="pointer-events-none fixed top-0 left-0 z-[9999] hidden lg:block transition-transform duration-75 ease-out"
       style={{
-        transform: `translate3d(${pos.x - (active ? 18 : 10)}px, ${pos.y - (active ? 18 : 10)}px, 0)`,
+        transform: `translate3d(${pos.x - (active ? 14 : 8)}px, ${pos.y - (active ? 14 : 8)}px, 0)`,
       }}
     >
       <div
-        className={`rounded-full border transition-all duration-200 ${
-          active
-            ? 'w-9 h-9 border-[#FF5500] bg-[#FF5500]/15 scale-110'
-            : 'w-5 h-5 border-white/40 bg-transparent'
+        className={`rounded-full border transition-all duration-150 ${
+          active ? 'w-7 h-7 border-[#0B0B0B]' : 'w-4 h-4 border-[#0B0B0B]/40'
         }`}
       />
     </div>

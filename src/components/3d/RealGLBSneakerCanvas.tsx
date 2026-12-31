@@ -145,9 +145,9 @@ const GLBShoeMesh: React.FC<GLBShoeMeshProps> = ({
   });
 
   const calloutCls = (part: string) =>
-    `px-2.5 py-1 rounded text-[10px] font-mono tracking-wider uppercase whitespace-nowrap border backdrop-blur-md transition-all cursor-pointer select-none ${
+    `px-2.5 py-1 rounded text-[10px] font-sans tracking-wider uppercase whitespace-nowrap border backdrop-blur-md transition-all cursor-pointer select-none ${
       activePart === part
-        ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold shadow-[0_0_16px_rgba(255,85,0,0.7)]'
+        ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium shadow-[0_0_16px_rgba(255,85,0,0.7)]'
         : 'bg-black/80 text-zinc-100 border-white/25 hover:border-[#FF5500]'
     }`;
 
@@ -304,13 +304,13 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="px-2.5 py-1.5 rounded-lg glass-panel font-mono text-[10px] text-zinc-200">
+            <span className="px-2.5 py-1.5 rounded-lg glass-panel font-sans text-[10px] text-zinc-200">
               {zoomPercent}%
             </span>
             <button
               type="button"
               onClick={() => setAutoRotate((v) => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg glass-panel text-[10px] font-mono border transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg glass-panel text-[10px] font-sans border transition-colors ${
                 autoRotate ? 'border-[#B6FF00]/60 text-[#B6FF00]' : 'border-white/10 text-zinc-300'
               }`}
             >
@@ -331,7 +331,7 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
             </button>
           </div>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel font-mono text-[10px] text-[#B6FF00] uppercase">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel font-sans text-[10px] text-[#B6FF00] uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-pulse" />
             REAL PBR 3D SCAN • 360°
           </span>
@@ -340,7 +340,7 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
 
       {/* Minimal Hero Auto-Orbit Badge (shown only in heroMode) */}
       {heroMode && (
-        <div className="absolute bottom-20 right-6 z-20 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel font-mono text-[10px] text-zinc-200 pointer-events-auto">
+        <div className="absolute bottom-20 right-6 z-20 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel font-sans text-[10px] text-zinc-200 pointer-events-auto">
           <span className="w-1.5 h-1.5 rounded-full bg-[#B6FF00] animate-pulse" />
           <span>DRAG TO ORBIT 360°</span>
           <button
@@ -359,7 +359,7 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
         fallback={
           <div className="w-full h-full flex flex-col items-center justify-center gap-3">
             <div className="w-10 h-10 rounded-full border-2 border-[#FF5500]/30 border-t-[#FF5500] animate-spin" />
-            <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+            <span className="font-sans text-[11px] uppercase tracking-widest text-zinc-400">
               Loading 3D Sneaker Scan (7.8 MB)...
             </span>
           </div>
@@ -433,9 +433,9 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
                 key={a}
                 type="button"
                 onClick={() => handleSelectAngle(a)}
-                className={`px-2.5 py-1 rounded-lg font-mono text-[10px] uppercase border transition-colors ${
+                className={`px-2.5 py-1 rounded-lg font-sans text-[10px] uppercase border transition-colors ${
                   localAngle === a
-                    ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
+                    ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium'
                     : 'bg-black/65 backdrop-blur-md text-zinc-300 border-white/15 hover:border-white/40'
                 }`}
               >
@@ -443,7 +443,7 @@ export const RealGLBSneakerCanvas: React.FC<RealGLBSneakerCanvasProps> = ({
               </button>
             ))}
           </div>
-          <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-wider">
+          <span className="font-sans text-[9px] text-zinc-500 uppercase tracking-wider">
             DRAG FULL 360° • SCROLL TO ZOOM
           </span>
         </div>

@@ -51,40 +51,40 @@ export const CheckoutPage: React.FC = () => {
 
   if (completedOrder) {
     return (
-      <div className="min-h-screen pt-28 pb-20 lab-grid px-4">
-        <div className="max-w-xl mx-auto glass-panel-bright rounded-3xl p-8 text-center">
-          <div className="w-16 h-16 rounded-full bg-[#B6FF00]/15 border border-[#B6FF00]/40 flex items-center justify-center mx-auto mb-5">
-            <CheckCircle2 className="w-8 h-8 text-[#B6FF00]" />
+      <div className="min-h-screen pt-24 pb-20 bg-[#040B16] px-4">
+        <div className="max-w-xl mx-auto bg-[#0B1525] border border-[#F0D58A]/20 p-8 text-center">
+          <div className="w-14 h-14 border border-[#F0D58A] flex items-center justify-center mx-auto mb-5">
+            <CheckCircle2 className="w-7 h-7 text-[#F8FAFC]" />
           </div>
-          <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest">
+          <p className="font-sans text-xs text-[#CBD5E1] uppercase tracking-widest">
             ORDER CONFIRMED
           </p>
-          <h1 className="font-display font-extrabold text-3xl text-white mt-2">
+          <h1 className="font-sans font-medium text-3xl text-[#F8FAFC] mt-2">
             {completedOrder.orderNumber}
           </h1>
-          <p className="text-sm text-zinc-400 mt-3">
+          <p className="text-sm text-[#CBD5E1] mt-3">
             Thank you, {completedOrder.customerName}. Your AEROX order has been queued in our
             Bengaluru lab for dispatch to {completedOrder.shippingAddress.city}.
           </p>
 
-          <div className="mt-6 p-4 rounded-2xl bg-black/50 border border-white/10 text-left text-xs font-mono space-y-2">
-            <div className="flex justify-between text-zinc-400">
+          <div className="mt-6 p-4 bg-[#040B16] border border-[#F0D58A]/20 text-left text-xs font-sans space-y-2">
+            <div className="flex justify-between text-[#CBD5E1]">
               <span>Payment Method</span>
-              <span className="text-white uppercase">{completedOrder.paymentMethod}</span>
+              <span className="text-[#F8FAFC] uppercase">{completedOrder.paymentMethod}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-[#CBD5E1]">
               <span>Payment Status</span>
-              <span className="text-[#B6FF00] uppercase">{completedOrder.paymentStatus}</span>
+              <span className="text-[#F8FAFC] uppercase">{completedOrder.paymentStatus}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="tabular-nums flex justify-between text-[#F8FAFC] font-medium">
               <span>Total Amount</span>
-              <span className="text-white font-bold">{formatInr(completedOrder.totalInr)}</span>
+              <span>{formatInr(completedOrder.totalInr)}</span>
             </div>
           </div>
 
           <button
             onClick={() => navigate('home')}
-            className="mt-7 w-full py-3.5 rounded-xl bg-[#FF5500] text-black font-grotesk font-bold text-sm"
+            className="rounded-none mt-7 w-full py-3.5 border border-[#F0D58A] text-[#F8FAFC] hover:opacity-70 font-sans font-medium text-xs tracking-widest uppercase"
           >
             RETURN TO SHOWROOM
           </button>
@@ -95,13 +95,13 @@ export const CheckoutPage: React.FC = () => {
 
   if (cart.length === 0) {
     return (
-      <div className="min-h-screen pt-28 pb-20 lab-grid px-4 text-center">
-        <div className="max-w-md mx-auto glass-panel rounded-3xl p-8">
-          <h1 className="font-display font-bold text-2xl text-white">Your Bag is Empty</h1>
-          <p className="text-sm text-zinc-400 mt-2">Add a pair from the showroom before checking out.</p>
+      <div className="min-h-screen pt-24 pb-20 bg-[#040B16] px-4 text-center">
+        <div className="max-w-md mx-auto bg-[#0B1525] border border-[#F0D58A]/20 p-8">
+          <h1 className="font-sans font-medium text-2xl text-[#F8FAFC]">Your Bag is Empty</h1>
+          <p className="text-sm text-[#CBD5E1] mt-2">Add a pair from the showroom before checking out.</p>
           <button
             onClick={() => navigate('showroom')}
-            className="mt-6 px-6 py-3 rounded-xl bg-[#FF5500] text-black font-grotesk font-bold text-sm"
+            className="rounded-none mt-6 px-6 py-3 border border-[#F0D58A] text-[#F8FAFC] font-sans font-medium text-xs uppercase tracking-widest"
           >
             EXPLORE COLLECTION
           </button>
@@ -125,27 +125,14 @@ export const CheckoutPage: React.FC = () => {
       setLoading(true);
       try {
         const loaded = await loadRazorpayScript();
-        if (!loaded || !window.Razorpay) {
-          throw new Error('Failed to load Razorpay Checkout SDK.');
-        }
+        if (!loaded || !window.Razorpay) throw new Error('Failed to load Razorpay Checkout SDK.');
 
-        // 1. Create order on server via Supabase Edge Function
         const { data: rzpOrder, error: fnErr } = await supabase.functions.invoke(
           'create-razorpay-order',
-          {
-            body: {
-              amountInr: totals.total,
-              receipt: `ax_${Date.now()}`,
-              notes: { customerEmail: email },
-            },
-          }
+          { body: { amountInr: totals.total, receipt: `ax_${Date.now()}`, notes: { customerEmail: email } } }
         );
+        if (fnErr || !rzpOrder?.id) throw new Error(fnErr?.message || 'Could not initialize Razorpay order.');
 
-        if (fnErr || !rzpOrder?.id) {
-          throw new Error(fnErr?.message || 'Could not initialize Razorpay order.');
-        }
-
-        // 2. Create pending local/DB order (never marked paid until server verifies HMAC signature)
         const pendingOrder = await createOrder({
           customerName: name,
           customerEmail: email,
@@ -156,7 +143,6 @@ export const CheckoutPage: React.FC = () => {
           razorpayOrderId: rzpOrder.id,
         });
 
-        // 3. Open Razorpay Checkout Modal
         const rzp = new window.Razorpay({
           key: razorpayKeyId,
           amount: rzpOrder.amount,
@@ -165,7 +151,7 @@ export const CheckoutPage: React.FC = () => {
           description: `Order ${pendingOrder.orderNumber}`,
           order_id: rzpOrder.id,
           prefill: { name, email, contact: phone },
-          theme: { color: '#FF5500' },
+          theme: { color: '#0B0B0B' },
           handler: async (response: {
             razorpay_order_id: string;
             razorpay_payment_id: string;
@@ -173,12 +159,7 @@ export const CheckoutPage: React.FC = () => {
           }) => {
             const { data: verifyData, error: verifyErr } = await supabase!.functions.invoke(
               'verify-razorpay-payment',
-              {
-                body: {
-                  orderId: pendingOrder.id,
-                  ...response,
-                },
-              }
+              { body: { orderId: pendingOrder.id, ...response } }
             );
             if (verifyErr || !verifyData?.verified) {
               setErrorMsg('Payment signature verification failed. Contact support.');
@@ -200,7 +181,6 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
-    // Cash on Delivery (COD) flow
     setLoading(true);
     const order = await createOrder({
       customerName: name,
@@ -216,25 +196,24 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-20 lab-grid">
+    <div className="min-h-screen pt-20 pb-20 bg-[#040B16] text-[#F8FAFC]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <button
           onClick={() => navigate('showroom')}
-          className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-white mb-6"
+          className="rounded-none inline-flex items-center gap-2 text-xs font-sans text-[#CBD5E1] hover:text-[#F8FAFC] mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>CONTINUE SHOPPING</span>
         </button>
 
-        <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white mb-8">
+        <h1 className="font-sans font-medium text-3xl sm:text-4xl text-[#F8FAFC] mb-8">
           SECURE CHECKOUT
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Shipping + Payment Form */}
           <form onSubmit={handlePlaceOrder} className="lg:col-span-7 space-y-6">
-            <div className="glass-panel rounded-2xl p-6 space-y-4">
-              <h2 className="font-grotesk font-bold text-lg text-white">
+            <div className="bg-[#0B1525] border border-[#F0D58A]/20 p-6 space-y-4">
+              <h2 className="font-sans font-medium text-lg text-[#F8FAFC]">
                 1. Delivery Coordinates (India)
               </h2>
 
@@ -244,7 +223,7 @@ export const CheckoutPage: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Full Name"
-                  className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                  className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
                 />
                 <input
                   required
@@ -252,7 +231,7 @@ export const CheckoutPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email Address"
-                  className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                  className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
                 />
               </div>
 
@@ -261,7 +240,7 @@ export const CheckoutPage: React.FC = () => {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Mobile Number (+91)"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
               />
 
               <input
@@ -269,7 +248,7 @@ export const CheckoutPage: React.FC = () => {
                 value={line1}
                 onChange={(e) => setLine1(e.target.value)}
                 placeholder="Street Address, Building, Apartment"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -278,43 +257,43 @@ export const CheckoutPage: React.FC = () => {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="City"
-                  className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                  className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
                 />
                 <input
                   required
                   value={state}
                   onChange={(e) => setState(e.target.value)}
                   placeholder="State"
-                  className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                  className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
                 />
                 <input
                   required
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="PIN Code"
-                  className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF5500]"
+                  className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
                 />
               </div>
             </div>
 
-            <div className="glass-panel rounded-2xl p-6 space-y-4">
-              <h2 className="font-grotesk font-bold text-lg text-white">2. Payment Gateway</h2>
+            <div className="bg-[#0B1525] border border-[#F0D58A]/20 p-6 space-y-4">
+              <h2 className="font-sans font-medium text-lg text-[#F8FAFC]">2. Payment Gateway</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('razorpay')}
-                  className={`p-4 rounded-xl border text-left transition-all ${
+                  className={`rounded-none p-4 border text-left transition-colors ${
                     paymentMethod === 'razorpay'
-                      ? 'border-[#FF5500] bg-[#FF5500]/10'
-                      : 'border-white/10 bg-white/[0.02]'
+                      ? 'border-[#F0D58A] border-2 bg-[#040B16]'
+                      : 'border-[#F0D58A]/20 bg-[#0B1525]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-white font-grotesk font-bold text-sm">
-                    <CreditCard className="w-4 h-4 text-[#FF5500]" />
+                  <div className="flex items-center gap-2 text-[#F8FAFC] font-sans font-medium text-sm">
+                    <CreditCard className="w-4 h-4 text-[#F8FAFC]" />
                     <span>Razorpay (UPI / Cards / NetBanking)</span>
                   </div>
-                  <p className="text-[11px] text-zinc-400 mt-1">
+                  <p className="text-[11px] text-[#CBD5E1] mt-1">
                     {isRazorpayReady
                       ? 'Live Razorpay Checkout + HMAC verification'
                       : 'Requires VITE_RAZORPAY_KEY_ID & Supabase'}
@@ -324,32 +303,33 @@ export const CheckoutPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('cod')}
-                  className={`p-4 rounded-xl border text-left transition-all ${
+                  className={`rounded-none p-4 border text-left transition-colors ${
                     paymentMethod === 'cod'
-                      ? 'border-[#B6FF00] bg-[#B6FF00]/10'
-                      : 'border-white/10 bg-white/[0.02]'
+                      ? 'border-[#F0D58A] border-2 bg-[#040B16]'
+                      : 'border-[#F0D58A]/20 bg-[#0B1525]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-white font-grotesk font-bold text-sm">
-                    <Truck className="w-4 h-4 text-[#B6FF00]" />
+                  <div className="flex items-center gap-2 text-[#F8FAFC] font-sans font-medium text-sm">
+                    <Truck className="w-4 h-4 text-[#F8FAFC]" />
                     <span>Cash / UPI on Delivery</span>
                   </div>
-                  <p className="text-[11px] text-zinc-400 mt-1">
+                  <p className="text-[11px] text-[#CBD5E1] mt-1">
                     Pay at your doorstep across India
                   </p>
                 </button>
               </div>
 
               {errorMsg && (
-                <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+                <div className="p-3.5 bg-[#040B16] border border-[#F0D58A] text-xs text-[#F8FAFC]">
                   {errorMsg}
                 </div>
               )}
 
+              {/* Only solid black buy button on checkout page */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 rounded-xl bg-[#FF5500] hover:bg-[#ff681d] text-black font-grotesk font-bold text-sm tracking-wide flex items-center justify-center gap-2 disabled:opacity-60"
+                className="rounded-none w-full py-4 bg-[#FFFFFF] text-[#040B16] hover:opacity-85 font-sans font-medium text-xs tracking-widest uppercase flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Lock className="w-4 h-4" />
                 <span>
@@ -361,48 +341,52 @@ export const CheckoutPage: React.FC = () => {
                 </span>
               </button>
 
-              <p className="text-[11px] font-mono text-zinc-500 flex items-center justify-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#B6FF00]" />
+              <p className="text-[11px] font-sans text-[#CBD5E1] flex items-center justify-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#F8FAFC]" />
                 <span>Zero card data stored locally. Server-verified Razorpay architecture.</span>
               </p>
             </div>
           </form>
 
-          {/* Order Summary */}
-          <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-            <h2 className="font-grotesk font-bold text-lg text-white">Order Summary</h2>
+          <div className="lg:col-span-5 bg-[#0B1525] border border-[#F0D58A]/20 p-6 space-y-4">
+            <h2 className="font-sans font-medium text-lg text-[#F8FAFC]">Order Summary</h2>
             <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
               {cart.map((item) => (
-                <div key={item.id} className="flex justify-between items-center text-sm border-b border-white/[0.06] pb-3">
+                <div
+                  key={item.id}
+                  className="flex justify-between items-center text-sm border-b border-[#F0D58A]/20 pb-3"
+                >
                   <div>
-                    <div className="font-grotesk font-semibold text-white">{item.name}</div>
-                    <div className="font-mono text-[11px] text-zinc-400">
+                    <div className="font-sans font-medium text-[#F8FAFC]">{item.name}</div>
+                    <div className="font-sans text-[11px] text-[#CBD5E1]">
                       {item.size} × {item.quantity}
                     </div>
                   </div>
-                  <span className="font-mono text-white">
+                  <span className="tabular-nums font-sans text-[#F8FAFC]">
                     {formatInr(item.priceInr * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-2 pt-2 text-xs font-mono">
-              <div className="flex justify-between text-zinc-400">
+            <div className="space-y-2 pt-2 text-xs font-sans">
+              <div className="flex justify-between text-[#CBD5E1]">
                 <span>Subtotal</span>
-                <span>{formatInr(totals.subtotal)}</span>
+                <span className="tabular-nums text-[#F8FAFC]">{formatInr(totals.subtotal)}</span>
               </div>
               {totals.discount > 0 && (
-                <div className="flex justify-between text-[#B6FF00]">
+                <div className="tabular-nums flex justify-between text-[#F8FAFC]">
                   <span>Discount</span>
                   <span>-{formatInr(totals.discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-[#CBD5E1]">
                 <span>Shipping</span>
-                <span>{totals.shipping === 0 ? 'FREE' : formatInr(totals.shipping)}</span>
+                <span className="tabular-nums text-[#F8FAFC]">
+                  {totals.shipping === 0 ? 'FREE' : formatInr(totals.shipping)}
+                </span>
               </div>
-              <div className="flex justify-between text-white font-bold text-base pt-3 border-t border-white/10">
+              <div className="tabular-nums flex justify-between text-[#F8FAFC] font-medium text-base pt-3 border-t border-[#F0D58A]/20">
                 <span>Total (INR)</span>
                 <span>{formatInr(totals.total)}</span>
               </div>

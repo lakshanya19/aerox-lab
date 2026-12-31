@@ -12,18 +12,18 @@ export const ToastStack: React.FC = () => {
         {toasts.map((t) => (
           <motion.div
             key={t.id}
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.95 }}
-            className="pointer-events-auto glass-panel-bright rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            className="pointer-events-auto bg-[#FFFFFF] border border-[rgba(11,11,11,0.12)] px-4 py-3 flex items-center gap-3"
           >
-            {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#B6FF00] shrink-0" />}
-            {t.type === 'info' && <Info className="w-4 h-4 text-[#FF5500] shrink-0" />}
-            {t.type === 'error' && <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />}
-            <span className="text-xs sm:text-sm text-zinc-100 flex-1">{t.message}</span>
+            {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#0B0B0B] shrink-0" />}
+            {t.type === 'info' && <Info className="w-4 h-4 text-[#0B0B0B] shrink-0" />}
+            {t.type === 'error' && <AlertCircle className="w-4 h-4 text-[#0B0B0B] shrink-0" />}
+            <span className="text-xs sm:text-sm text-[#0B0B0B] flex-1">{t.message}</span>
             <button
               onClick={() => dismissToast(t.id)}
-              className="text-zinc-500 hover:text-white transition-colors"
+              className="rounded-none text-[#595959] hover:text-[#0B0B0B] transition-colors"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />

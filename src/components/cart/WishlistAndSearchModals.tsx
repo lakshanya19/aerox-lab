@@ -40,25 +40,25 @@ export const WishlistAndSearchModals: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setWishlistOpen(false)}
-              className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm"
+              className="fixed inset-0 z-[60] bg-[#02060D]/70"
             />
             <motion.aside
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-              className="fixed right-0 top-0 bottom-0 z-[70] w-full max-w-md bg-[#0B0B10] border-l border-white/10 flex flex-col"
+              className="fixed right-0 top-0 bottom-0 z-[70] w-full max-w-md bg-[#0B1525] border-l border-[#F0D58A]/20 flex flex-col"
             >
-              <div className="p-5 border-b border-white/10 flex items-center justify-between">
+              <div className="p-5 border-b border-[#F0D58A]/20 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <Heart className="w-5 h-5 text-[#B6FF00]" />
-                  <h2 className="font-display font-bold text-lg text-white">
+                  <Heart className="w-5 h-5 text-[#F8FAFC]" />
+                  <h2 className="font-sans font-medium text-lg text-[#F8FAFC]">
                     WISHLIST ({wishlistProducts.length})
                   </h2>
                 </div>
                 <button
                   onClick={() => setWishlistOpen(false)}
-                  className="p-2 rounded-lg bg-white/5 text-zinc-400 hover:text-white"
+                  className="rounded-none p-2 border border-[#F0D58A]/20 text-[#F8FAFC] hover:border-[#F0D58A]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -66,7 +66,7 @@ export const WishlistAndSearchModals: React.FC = () => {
 
               <div className="flex-1 overflow-y-auto p-5 space-y-3">
                 {wishlistProducts.length === 0 ? (
-                  <p className="text-center text-zinc-400 text-sm py-16">
+                  <p className="text-center text-[#CBD5E1] text-sm py-16">
                     No saved sneakers yet. Tap the heart icon on any silhouette.
                   </p>
                 ) : (
@@ -77,21 +77,21 @@ export const WishlistAndSearchModals: React.FC = () => {
                         setWishlistOpen(false);
                         navigate('product', p.id);
                       }}
-                      className="p-3.5 rounded-2xl bg-[#121218] border border-white/10 hover:border-[#B6FF00]/50 flex items-center gap-3.5 cursor-pointer"
+                      className="p-3.5 bg-[#0B1525] border border-[#F0D58A]/20 hover:border-[#F0D58A] flex items-center gap-3.5 cursor-pointer"
                     >
-                      <div className="w-16 h-16 rounded-xl bg-black/50 p-1 shrink-0">
-                        <ShoeThumbnail3D config={p.defaultConfig} silhouette={p.silhouette} fallbackImage={p.fallbackImage} className="w-full h-full" />
+                      <div className="w-16 h-16 shrink-0 flex items-center justify-center">
+                        <ShoeThumbnail3D config={p.defaultConfig} silhouette={p.silhouette} fallbackImage={p.fallbackImage} className="w-full h-full" contactShadow={false} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-grotesk font-bold text-sm text-white truncate">{p.name}</h4>
-                        <p className="font-mono text-xs text-[#FF5500] mt-0.5">{formatInr(p.priceInr)}</p>
+                        <h4 className="font-sans font-medium text-sm text-[#F8FAFC] truncate">{p.name}</h4>
+                        <p className="tabular-nums font-sans text-xs text-[#CBD5E1] mt-0.5">{formatInr(p.priceInr)}</p>
                       </div>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleWishlist(p.id);
                         }}
-                        className="p-2 text-zinc-500 hover:text-red-400"
+                        className="rounded-none p-2 text-[#CBD5E1] hover:text-[#F8FAFC]"
                         aria-label="Remove from wishlist"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -113,28 +113,28 @@ export const WishlistAndSearchModals: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSearchOpen(false)}
-            className="fixed inset-0 z-[75] bg-black/80 backdrop-blur-md flex items-start justify-center pt-20 px-4"
+            className="fixed inset-0 z-[75] bg-[#02060D]/75 flex items-start justify-center pt-20 px-4"
           >
             <motion.div
-              initial={{ y: -20, opacity: 0 }}
+              initial={{ y: -12, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
+              exit={{ y: -12, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-panel-bright rounded-2xl max-w-2xl w-full p-5 shadow-2xl"
+              className="bg-[#0B1525] border border-[#F0D58A]/20 max-w-2xl w-full p-5"
             >
-              <div className="flex items-center gap-3 border-b border-white/10 pb-3">
-                <Search className="w-5 h-5 text-[#FF5500]" />
+              <div className="flex items-center gap-3 border-b border-[#F0D58A]/20 pb-3">
+                <Search className="w-5 h-5 text-[#F8FAFC]" />
                 <input
                   autoFocus
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search AEROX models, running, streetwear, limited drops..."
-                  className="flex-1 bg-transparent text-white placeholder:text-zinc-500 focus:outline-none text-sm"
+                  className="flex-1 bg-transparent text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none text-sm"
                 />
                 <button
                   onClick={() => setSearchOpen(false)}
-                  className="p-1.5 rounded-lg bg-white/5 text-zinc-400 hover:text-white"
+                  className="rounded-none p-1.5 border border-[#F0D58A]/20 text-[#F8FAFC] hover:border-[#F0D58A]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -148,20 +148,20 @@ export const WishlistAndSearchModals: React.FC = () => {
                       setSearchOpen(false);
                       navigate('product', p.id);
                     }}
-                    className="w-full p-3 rounded-xl hover:bg-white/5 flex items-center justify-between text-left transition-colors"
+                    className="rounded-none w-full p-3 hover:bg-[#040B16] flex items-center justify-between text-left transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-black/50 p-1">
-                        <ShoeThumbnail3D config={p.defaultConfig} silhouette={p.silhouette} fallbackImage={p.fallbackImage} className="w-full h-full" />
+                      <div className="w-12 h-12 shrink-0 flex items-center justify-center">
+                        <ShoeThumbnail3D config={p.defaultConfig} silhouette={p.silhouette} fallbackImage={p.fallbackImage} className="w-full h-full" contactShadow={false} />
                       </div>
                       <div>
-                        <div className="font-grotesk font-bold text-sm text-white">{p.name}</div>
-                        <div className="font-mono text-[11px] text-zinc-400">{p.categoryName}</div>
+                        <div className="font-sans font-medium text-sm text-[#F8FAFC]">{p.name}</div>
+                        <div className="font-sans text-[11px] text-[#CBD5E1]">{p.categoryName}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-[#FF5500]">{formatInr(p.priceInr)}</span>
-                      <ArrowUpRight className="w-4 h-4 text-zinc-500" />
+                      <span className="tabular-nums font-sans text-xs text-[#F8FAFC]">{formatInr(p.priceInr)}</span>
+                      <ArrowUpRight className="w-4 h-4 text-[#F8FAFC]" />
                     </div>
                   </button>
                 ))}

@@ -37,8 +37,8 @@ const ANGLE_TILT: Record<CameraAngle, { rx: number; ry: number; s: number }> = {
 };
 
 /**
- * Photorealistic studio sneaker stage featuring real retail photography,
- * seamless radial blending, working zoom/tilt/scroll, and clean live recoloring.
+ * Monochrome studio sneaker stage: leaves product images completely untouched,
+ * with clean outline controls, square buttons, zoom, reset, and drag tilt.
  */
 export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
   image,
@@ -46,9 +46,7 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
   name,
   config,
   defaultConfig,
-  accentColor = '#FF5500',
   mouseParallax = false,
-  autoFloat = true,
   showControls = true,
   showCallouts = false,
   activePart = null,
@@ -66,10 +64,16 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
   const hasDedicatedAngle = Boolean(
     angle === 'hero' ? image : angleImages?.[angle as keyof OrbitAngleImages]
   );
-  const activeImage =
+  const toPng = (s?: string) =>
+    s?.replace(
+      /^(\/images\/shoes\/(?:nx-700|vx-9|kinetix-hi|zero-g|obsidian-x|stratos-gt|nx-700-top|nx-700-heel|nx-700-sole))\.jpg$/i,
+      '$1.png'
+    );
+  const rawActiveImage =
     (angle === 'hero' ? image : angleImages?.[angle as keyof OrbitAngleImages]) ||
     image ||
-    '/images/shoes/nx-700.jpg';
+    '/images/shoes/nx-700.png';
+  const activeImage = toPng(rawActiveImage) || '/images/shoes/nx-700.png';
 
   useEffect(() => {
     setTilt({ rx: 0, ry: 0 });
@@ -127,10 +131,10 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
   const finalScale = +(preset.s * zoom).toFixed(3);
 
   const calloutBtn = (part: string) =>
-    `px-2.5 py-1 rounded text-[10px] font-mono tracking-wider uppercase whitespace-nowrap border backdrop-blur-md transition-all cursor-pointer ${
+    `rounded-none px-2.5 py-1 text-[10px] font-sans tracking-wider uppercase whitespace-nowrap border transition-colors cursor-pointer ${
       activePart === part
-        ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold shadow-[0_0_16px_rgba(255,85,0,0.7)] scale-105'
-        : 'bg-black/75 text-zinc-100 border-white/25 hover:border-[#FF5500]'
+        ? 'bg-[#FFFFFF] text-[#040B16] border-[#F0D58A] font-medium'
+        : 'bg-[#0B1525]/90 text-[#F8FAFC] border-[#F0D58A]/35 hover:border-[#F0D58A]'
     }`;
 
   return (
@@ -141,16 +145,10 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
       onPointerLeave={onPointerUp}
       onWheel={onWheel}
       style={{ perspective: '1200px' }}
-      className={`relative select-none overflow-hidden flex items-center justify-center ${
+      className={`relative select-none flex items-center justify-center bg-transparent ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${className}`}
     >
-      {/* Dynamic Studio Rim Glow */}
-      <div
-        className="pointer-events-none absolute w-[68%] h-[58%] rounded-full blur-[120px] opacity-28 transition-colors duration-500"
-        style={{ backgroundColor: accentColor }}
-      />
-
       {/* Top Controls (Zoom + Reset) */}
       {showControls && (
         <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
@@ -158,7 +156,7 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(2.0, +(z + 0.16).toFixed(2)))}
-              className="p-2 rounded-lg glass-panel text-zinc-200 hover:text-white hover:border-[#FF5500]"
+              className="rounded-none p-2 bg-[#0B1525]/90 border border-[#F0D58A]/30 text-[#F8FAFC] hover:border-[#F0D58A]"
               aria-label="Zoom in"
             >
               <ZoomIn className="w-4 h-4" />
@@ -166,12 +164,12 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.16).toFixed(2)))}
-              className="p-2 rounded-lg glass-panel text-zinc-200 hover:text-white hover:border-[#FF5500]"
+              className="rounded-none p-2 bg-[#0B1525]/90 border border-[#F0D58A]/30 text-[#F8FAFC] hover:border-[#F0D58A]"
               aria-label="Zoom out"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="px-2.5 py-1.5 rounded-lg glass-panel font-mono text-[10px] text-zinc-200">
+            <span className="px-2.5 py-1.5 bg-[#0B1525]/90 border border-[#F0D58A]/30 font-sans text-[10px] text-[#F0D58A]">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -181,103 +179,97 @@ export const RealisticShoeStage: React.FC<RealisticShoeStageProps> = ({
                 setTilt({ rx: 0, ry: 0 });
                 onAngleChange?.('hero');
               }}
-              className="p-2 rounded-lg glass-panel text-zinc-300 hover:text-white"
+              className="rounded-none p-2 bg-[#0B1525]/90 border border-[#F0D58A]/30 text-[#F8FAFC] hover:border-[#F0D58A]"
               aria-label="Reset view"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel font-mono text-[10px] text-zinc-200 uppercase">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: config.sole }} />
+          <span className="hidden sm:inline-block px-3 py-1.5 bg-[#0B1525]/90 border border-[#F0D58A]/30 font-sans text-[10px] text-[#CBD5E1] uppercase">
             {config.material.replace('-', ' ')} • {angle.toUpperCase()}
           </span>
         </div>
       )}
 
-      {/* Floating animation on outer wrapper so zoom/tilt/angle never get overridden */}
       <div
-        className={`relative w-full h-full flex items-center justify-center ${
-          autoFloat && !dragging ? 'animate-[floatSlow_5s_ease-in-out_infinite]' : ''
+        className={`relative w-[94%] max-w-[720px] flex flex-col items-center justify-end pb-5 transition-transform ${
+          dragging ? 'duration-0' : 'duration-300 ease-out'
         }`}
+        style={{
+          transform: `rotateX(${finalRx}deg) rotateY(${finalRy}deg) scale(${finalScale})`,
+          transformStyle: 'preserve-3d',
+        }}
       >
+        {enableRecolor && isModified && (angle === 'hero' || angle === 'side') ? (
+          <PhotoRecolorCanvas
+            src={activeImage}
+            config={config}
+            defaultConfig={defaultConfig}
+            alt={name}
+            className="w-full aspect-[4/3] relative z-10"
+          />
+        ) : (
+          <img
+            src={activeImage}
+            alt={`${name} ${angle} view`}
+            draggable={false}
+            className="relative z-10 max-w-full max-h-[380px] sm:max-h-[440px] w-auto h-auto object-contain mx-auto"
+          />
+        )}
         <div
-          className={`relative w-[94%] max-w-[720px] transition-transform ${
-            dragging ? 'duration-0' : 'duration-300 ease-out'
-          }`}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 w-[62%] h-[18px]"
           style={{
-            transform: `rotateX(${finalRx}deg) rotateY(${finalRy}deg) scale(${finalScale})`,
-            transformStyle: 'preserve-3d',
+            background:
+              'radial-gradient(ellipse at center, rgba(11,11,11,0.20) 0%, rgba(11,11,11,0.07) 45%, rgba(11,11,11,0) 75%)',
           }}
-        >
-          {enableRecolor && isModified && (angle === 'hero' || angle === 'side') ? (
-            <PhotoRecolorCanvas
-              src={activeImage}
-              config={config}
-              defaultConfig={defaultConfig}
-              alt={name}
-              className="w-full aspect-[4/3]"
-            />
-          ) : (
-            <img
-              src={activeImage}
-              alt={`${name} ${angle} view`}
-              draggable={false}
-              className="w-full aspect-[4/3] object-contain mx-auto transition-all duration-300"
-              style={{
-                maskImage:
-                  'radial-gradient(ellipse 76% 68% at 50% 50%, black 48%, rgba(0,0,0,0.72) 66%, transparent 94%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 76% 68% at 50% 50%, black 48%, rgba(0,0,0,0.72) 66%, transparent 94%)',
-              }}
-            />
-          )}
+        />
 
-          {showCallouts && (angle === 'hero' || angle === 'side') && (
-            <>
-              <button
-                type="button"
-                onClick={() => onSelectPart?.('upper')}
-                className={`absolute top-[19%] left-[25%] ${calloutBtn('upper')}`}
-              >
-                01 // UPPER
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectPart?.('laces')}
-                className={`absolute top-[37%] left-[8%] ${calloutBtn('laces')}`}
-              >
-                02 // LACES
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectPart?.('sidePanel')}
-                className={`absolute top-[52%] left-[12%] ${calloutBtn('sidePanel')}`}
-              >
-                03 // SIDE PANEL
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectPart?.('heel')}
-                className={`absolute top-[22%] right-[6%] ${calloutBtn('heel')}`}
-              >
-                04 // HEEL
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectPart?.('sole')}
-                className={`absolute bottom-[18%] right-[12%] ${calloutBtn('sole')}`}
-              >
-                05 // SOLE
-              </button>
-            </>
-          )}
-        </div>
+        {showCallouts && (angle === 'hero' || angle === 'side') && (
+          <>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('upper')}
+              className={`absolute top-[19%] left-[25%] ${calloutBtn('upper')}`}
+            >
+              01 // UPPER
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('laces')}
+              className={`absolute top-[37%] left-[8%] ${calloutBtn('laces')}`}
+            >
+              02 // LACES
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('sidePanel')}
+              className={`absolute top-[52%] left-[12%] ${calloutBtn('sidePanel')}`}
+            >
+              03 // SIDE PANEL
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('heel')}
+              className={`absolute top-[22%] right-[6%] ${calloutBtn('heel')}`}
+            >
+              04 // HEEL
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('sole')}
+              className={`absolute bottom-[18%] right-[12%] ${calloutBtn('sole')}`}
+            >
+              05 // SOLE
+            </button>
+          </>
+        )}
       </div>
 
       {showControls && (
-        <div className="pointer-events-none absolute bottom-3 right-4 font-mono text-[10px] text-zinc-500 tracking-wider uppercase">
-          DRAG TO TILT • SCROLL TO ZOOM
+        <div className="pointer-events-none absolute bottom-3 right-4 font-sans text-[10px] text-[#CBD5E1] tracking-wider uppercase">
+          Drag to tilt • Scroll to zoom
         </div>
       )}
     </div>

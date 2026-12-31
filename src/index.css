@@ -2,16 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #040B16;
+  --bg-elevated: #0A1424;
+  --panel: #0B1525;
+  --ink: #F8FAFC;
+  --ink-muted: #CBD5E1;
+  --gold: #F0D58A;
+  --bronze: #8E6854;
+  --cyan: #22D3EE;
+  --line: rgba(240, 213, 138, 0.2);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #070709;
-    color: #f4f4f5;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: 'Funnel Sans', system-ui, sans-serif;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #070709;
+    background: linear-gradient(180deg, #040B16 0%, #071222 50%, #0A1424 100%);
+    color: var(--ink);
+    font-family: 'Funnel Sans', system-ui, sans-serif;
+    font-weight: 400;
   }
 
   ::-webkit-scrollbar {
@@ -19,47 +35,55 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #070709;
+    background: #040B16;
   }
   ::-webkit-scrollbar-thumb {
-    background: #27272a;
-    border-radius: 3px;
+    background: rgba(240, 213, 138, 0.35);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #ff5500;
+    background: #F0D58A;
   }
 }
 
-/* Subtle lab grid background */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+/* Explicit font utility rules */
+.font-display {
+  font-family: 'Funnel Display', 'Funnel Sans', sans-serif;
+}
+.font-sans {
+  font-family: 'Funnel Sans', system-ui, sans-serif;
+}
+
+/* Reference theme: deep midnight navy top fading into warm copper-bronze horizon glow */
+.theme-hero-backdrop {
+  background:
+    radial-gradient(ellipse 65% 42% at 50% 96%, rgba(158, 112, 88, 0.62) 0%, rgba(112, 76, 62, 0.36) 44%, transparent 78%),
+    radial-gradient(ellipse 46% 36% at 48% 58%, rgba(34, 211, 238, 0.14) 0%, transparent 70%),
+    linear-gradient(180deg, #030811 0%, #071323 48%, #1C1A22 72%, #59413A 90%, #8E6854 100%);
+}
+
+.theme-section-horizon {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(142, 104, 84, 0.28) 0%, transparent 72%),
+    linear-gradient(180deg, #040B16 0%, #081526 100%);
+}
+
+.theme-panel {
+  background: linear-gradient(180deg, rgba(11, 21, 37, 0.96) 0%, rgba(19, 24, 34, 0.96) 100%);
+  border: 1px solid rgba(240, 213, 138, 0.22);
 }
 
 .lab-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-color: var(--bg);
 }
 
-/* Glassmorphism panels */
 .glass-panel {
-  background: rgba(14, 14, 18, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--panel);
+  border: 1px solid var(--line);
 }
 
 .glass-panel-bright {
-  background: rgba(20, 20, 26, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
 }
 
 @media (prefers-reduced-motion: reduce) {

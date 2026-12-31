@@ -57,7 +57,7 @@ interface AeroxStore {
   dismissToast: (id: string) => void;
 
   // Cart & Wishlist
-  addToCart: (item: Omit<CartItem, 'id'>) => void;
+  addToCart: (item: Omit<CartItem, 'id'>, openDrawer?: boolean) => void;
   updateCartQty: (id: string, qty: number) => void;
   removeFromCart: (id: string) => void;
   clearCart: () => void;
@@ -102,6 +102,7 @@ interface AeroxStore {
   // Derived helpers
   getCartTotals: () => {
     subtotal: number;
+    eurSubtotal: number;
     discount: number;
     shipping: number;
     total: number;
@@ -163,7 +164,7 @@ export const useStore = create<AeroxStore>()(
       dismissToast: (id) =>
         set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
-      addToCart: (item) => {
+      addToCart: (item, openDrawer = true) => {
         const configKey = JSON.stringify(item.config);
         const existing = get().cart.find(
           (c) =>
@@ -177,15 +178,17 @@ export const useStore = create<AeroxStore>()(
             cart: s.cart.map((c) =>
               c.id === existing.id ? { ...c, quantity: c.quantity + item.quantity } : c
             ),
-            cartOpen: true,
+            cartOpen: openDrawer ? true : s.cartOpen,
           }));
         } else {
           set((s) => ({
             cart: [...s.cart, { ...item, id: generateId('ci') }],
-            cartOpen: true,
+            cartOpen: openDrawer ? true : s.cartOpen,
           }));
         }
-        get().notify(`Added ${item.name} (${item.size}) to bag`);
+        if (openDrawer) {
+          get().notify(`Added ${item.name} (${item.size}) to bag`);
+        }
       },
 
       updateCartQty: (id, qty) => {
@@ -545,7 +548,12 @@ export const useStore = create<AeroxStore>()(
 
       getCartTotals: () => {
         const { cart, appliedCoupon, discounts } = get();
-        const subtotal = cart.reduce((sum, item) => sum + item.priceInr * item.quantity, 0);
+        const subtotal = cart
+          .filter((item) => item.currency !== 'EUR')
+          .reduce((sum, item) => sum + item.priceInr * item.quantity, 0);
+        const eurSubtotal = cart
+          .filter((item) => item.currency === 'EUR')
+          .reduce((sum, item) => sum + item.priceInr * item.quantity, 0);
         const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
         let discount = 0;
         if (appliedCoupon) {
@@ -557,9 +565,10 @@ export const useStore = create<AeroxStore>()(
           }
         }
         const afterDiscount = Math.max(0, subtotal - discount);
-        const shipping = calculateShippingInr(afterDiscount);
+        const shipping = subtotal > 0 ? calculateShippingInr(afterDiscount) : 0;
         return {
           subtotal,
+          eurSubtotal,
           discount,
           shipping,
           total: afterDiscount + shipping,

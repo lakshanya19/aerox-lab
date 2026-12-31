@@ -175,9 +175,9 @@ export const SneakerModel: React.FC<SneakerModelProps> = ({
   });
 
   const calloutStyle = (part: string) =>
-    `px-2.5 py-1 rounded text-[10px] font-mono tracking-wider uppercase whitespace-nowrap border transition-all cursor-pointer select-none ${
+    `px-2.5 py-1 rounded text-[10px] font-sans tracking-wider uppercase whitespace-nowrap border transition-all cursor-pointer select-none ${
       activePart === part
-        ? 'bg-[#FF5500] text-black border-[#FF5500] font-semibold shadow-[0_0_16px_rgba(255,85,0,0.6)]'
+        ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium shadow-[0_0_16px_rgba(255,85,0,0.6)]'
         : 'bg-black/80 text-zinc-200 border-white/20 hover:border-[#FF5500]'
     }`;
 

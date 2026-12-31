@@ -264,9 +264,9 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
       config.material !== defaultConfig.material);
 
   const calloutBtn = (part: string) =>
-    `px-2.5 py-1 rounded text-[10px] font-mono tracking-wider uppercase whitespace-nowrap border backdrop-blur-md transition-all cursor-pointer ${
+    `px-2.5 py-1 rounded text-[10px] font-sans tracking-wider uppercase whitespace-nowrap border backdrop-blur-md transition-all cursor-pointer ${
       activePart === part
-        ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold shadow-[0_0_16px_rgba(255,85,0,0.65)]'
+        ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium shadow-[0_0_16px_rgba(255,85,0,0.65)]'
         : 'bg-black/75 text-zinc-100 border-white/25 hover:border-[#FF5500]'
     }`;
 
@@ -307,13 +307,13 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
           >
             <ZoomOut className="w-4 h-4" />
           </button>
-          <span className="px-2.5 py-1.5 rounded-lg glass-panel font-mono text-[10px] text-zinc-200">
+          <span className="px-2.5 py-1.5 rounded-lg glass-panel font-sans text-[10px] text-zinc-200">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={() => setAutoSpin((s) => !s)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg glass-panel text-[10px] font-mono border transition-colors ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg glass-panel text-[10px] font-sans border transition-colors ${
               autoSpin ? 'border-[#B6FF00]/60 text-[#B6FF00]' : 'border-white/10 text-zinc-300'
             }`}
             title={autoSpin ? 'Pause 360° Turntable' : 'Play 360° Turntable'}
@@ -337,7 +337,7 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
         </div>
 
         <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg glass-panel font-mono text-[10px] text-[#B6FF00]">
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg glass-panel font-sans text-[10px] text-[#B6FF00]">
             <Compass className="w-3.5 h-3.5" />
             <span>
               {String(Math.round(azimuth)).padStart(3, '0')}° • {activeLabel}
@@ -347,7 +347,7 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
             <button
               type="button"
               onClick={onExitOrbit}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel-bright text-[11px] font-mono text-white hover:border-[#FF5500]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-panel-bright text-[11px] font-sans text-white hover:border-[#FF5500]"
             >
               <Camera className="w-3.5 h-3.5 text-[#FF5500]" />
               <span>STUDIO VIEW</span>
@@ -513,7 +513,7 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
       {/* Bottom 360° Scrub Slider & Angle Snap Pills */}
       <div className="relative z-20 px-4 pb-3 pt-2 flex flex-col gap-2 bg-gradient-to-t from-black/80 to-transparent">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] text-zinc-400 w-10">0°</span>
+          <span className="font-sans text-[10px] text-zinc-400 w-10">0°</span>
           <input
             type="range"
             min={0}
@@ -527,7 +527,7 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
             aria-label="360 degree orbit rotation"
             className="flex-1 accent-[#FF5500] h-1 bg-white/15 rounded-full cursor-pointer"
           />
-          <span className="font-mono text-[10px] text-zinc-400 w-10 text-right">360°</span>
+          <span className="font-sans text-[10px] text-zinc-400 w-10 text-right">360°</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -539,9 +539,9 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
                   key={`${f.label}-${f.azimuth}`}
                   type="button"
                   onClick={() => snapTo(f.azimuth, 0)}
-                  className={`px-2.5 py-1 rounded-lg font-mono text-[10px] border transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg font-sans text-[10px] border transition-colors ${
                     selected
-                      ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
+                      ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium'
                       : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/30'
                   }`}
                 >
@@ -553,9 +553,9 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
               <button
                 type="button"
                 onClick={() => snapTo(azimuth, 32)}
-                className={`px-2.5 py-1 rounded-lg font-mono text-[10px] border transition-colors ${
+                className={`px-2.5 py-1 rounded-lg font-sans text-[10px] border transition-colors ${
                   isTopView
-                    ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
+                    ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium'
                     : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/30'
                 }`}
               >
@@ -566,9 +566,9 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
               <button
                 type="button"
                 onClick={() => snapTo(azimuth, -32)}
-                className={`px-2.5 py-1 rounded-lg font-mono text-[10px] border transition-colors ${
+                className={`px-2.5 py-1 rounded-lg font-sans text-[10px] border transition-colors ${
                   isSoleView
-                    ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
+                    ? 'bg-[#FF5500] text-black border-[#FF5500] font-medium'
                     : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/30'
                 }`}
               >
@@ -576,7 +576,7 @@ export const RealisticOrbitViewer: React.FC<RealisticOrbitViewerProps> = ({
               </button>
             )}
           </div>
-          <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-wider">
+          <span className="font-sans text-[9px] text-zinc-500 uppercase tracking-wider">
             REALISTIC 360° PHOTO ORBIT • DRAG TO SPIN
           </span>
         </div>

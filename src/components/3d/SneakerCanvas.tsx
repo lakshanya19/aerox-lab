@@ -110,7 +110,7 @@ export const SneakerCanvas: React.FC<SneakerCanvasProps> = ({
           <img src={fallbackImage} alt="Sneaker preview" className="max-h-64 object-contain" />
         ) : (
           <div className="text-center">
-            <p className="font-mono text-xs text-[#FF5500] uppercase tracking-widest mb-2">3D Studio Fallback</p>
+            <p className="font-sans text-xs text-[#FF5500] uppercase tracking-widest mb-2">3D Studio Fallback</p>
             <p className="text-zinc-400 text-sm">WebGL context unavailable on this device.</p>
           </div>
         )}
@@ -124,7 +124,7 @@ export const SneakerCanvas: React.FC<SneakerCanvasProps> = ({
         fallback={
           <div className="w-full h-full flex flex-col items-center justify-center gap-3">
             <div className="w-10 h-10 rounded-full border-2 border-[#FF5500]/30 border-t-[#FF5500] animate-spin" />
-            <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+            <span className="font-sans text-[11px] uppercase tracking-widest text-zinc-400">
               Initializing 3D Lab...
             </span>
           </div>

@@ -124,12 +124,13 @@ export const SEED_PRODUCTS: Product[] = [
     isBestSeller: true,
     isLimitedDrop: false,
     popularity: 98,
-    fallbackImage: '/images/shoes/nx-700.jpg',
+    fallbackImage: '/images/shoes/nx-700.png',
+    heroModelImage: '/images/shoes/model-nx-700.png',
     angleImages: {
-      side: '/images/shoes/nx-700.jpg',
-      top: '/images/shoes/nx-700-top.jpg',
-      heel: '/images/shoes/nx-700-heel.jpg',
-      sole: '/images/shoes/nx-700-sole.jpg',
+      side: '/images/shoes/nx-700.png',
+      top: '/images/shoes/nx-700-top.png',
+      heel: '/images/shoes/nx-700-heel.png',
+      sole: '/images/shoes/nx-700-sole.png',
     },
     createdAt: '2026-11-15T10:00:00Z',
     reviews: [
@@ -230,7 +231,8 @@ export const SEED_PRODUCTS: Product[] = [
     isBestSeller: false,
     isLimitedDrop: false,
     popularity: 94,
-    fallbackImage: '/images/shoes/vx-9.jpg',
+    fallbackImage: '/images/shoes/vx-9.png',
+    heroModelImage: '/images/shoes/model-vx-9.png',
     createdAt: '2026-11-28T10:00:00Z',
     reviews: [
       {
@@ -318,7 +320,8 @@ export const SEED_PRODUCTS: Product[] = [
     isBestSeller: true,
     isLimitedDrop: false,
     popularity: 91,
-    fallbackImage: '/images/shoes/kinetix-hi.jpg',
+    fallbackImage: '/images/shoes/kinetix-hi.png',
+    heroModelImage: '/images/shoes/model-kinetix-hi.png',
     createdAt: '2026-10-20T10:00:00Z',
     reviews: [
       {
@@ -405,7 +408,8 @@ export const SEED_PRODUCTS: Product[] = [
     isBestSeller: true,
     isLimitedDrop: false,
     popularity: 95,
-    fallbackImage: '/images/shoes/zero-g.jpg',
+    fallbackImage: '/images/shoes/zero-g.png',
+    heroModelImage: '/images/shoes/model-zero-g.png',
     createdAt: '2026-09-12T10:00:00Z',
     reviews: [
       {
@@ -494,7 +498,8 @@ export const SEED_PRODUCTS: Product[] = [
     isLimitedDrop: true,
     dropEndsAt: '2026-12-31T23:59:59Z',
     popularity: 99,
-    fallbackImage: '/images/shoes/obsidian-x.jpg',
+    fallbackImage: '/images/shoes/obsidian-x.png',
+    heroModelImage: '/images/shoes/model-obsidian-x.png',
     createdAt: '2026-12-18T10:00:00Z',
     reviews: [
       {
@@ -568,7 +573,8 @@ export const SEED_PRODUCTS: Product[] = [
     isBestSeller: true,
     isLimitedDrop: false,
     popularity: 87,
-    fallbackImage: '/images/shoes/stratos-gt.jpg',
+    fallbackImage: '/images/shoes/stratos-gt.png',
+    heroModelImage: '/images/shoes/model-stratos-gt.png',
     createdAt: '2026-10-05T10:00:00Z',
     reviews: [],
   },

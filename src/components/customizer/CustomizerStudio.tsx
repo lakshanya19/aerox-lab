@@ -13,7 +13,6 @@ import { formatInr } from '../../utils/format';
 import { CameraAngle } from '../3d/SneakerCanvas';
 import { RealisticShoeStage } from '../3d/RealisticShoeStage';
 import { ShoeThumbnail3D } from '../common/ShoeThumbnail3D';
-import { MagneticButton } from '../common/MagneticButton';
 
 const MATERIALS: { id: ShoeMaterial; label: string; tag: string }[] = [
   { id: 'carbon-mesh', label: 'Carbon Mesh', tag: '2x2 Weave' },
@@ -72,9 +71,7 @@ export const CustomizerStudio: React.FC = () => {
   const [showLocker, setShowLocker] = useState(false);
 
   useEffect(() => {
-    if (customizerProductId) {
-      setSelectedProductId(customizerProductId);
-    }
+    if (customizerProductId) setSelectedProductId(customizerProductId);
   }, [customizerProductId]);
 
   useEffect(() => {
@@ -128,16 +125,14 @@ export const CustomizerStudio: React.FC = () => {
   };
 
   return (
-    <section className="min-h-screen pt-20 pb-14 lab-grid relative overflow-hidden">
+    <section className="min-h-screen pt-20 pb-14 bg-[#040B16] text-[#F8FAFC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Top Studio Telemetry Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] text-[#FF5500] uppercase tracking-widest">
-              <span className="w-2 h-2 rounded-full bg-[#B6FF00] animate-pulse" />
-              <span>360° ORBIT ACTIVE • REAL-TIME 3D PREVIEW</span>
-            </div>
-            <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">
+            <p className="font-sans text-[11px] text-[#CBD5E1] uppercase tracking-widest">
+              AEROX LAB // CUSTOM STUDIO
+            </p>
+            <h1 className="font-sans font-medium text-2xl sm:text-3xl text-[#F8FAFC] mt-1">
               CUSTOMISE YOUR PAIR
             </h1>
           </div>
@@ -146,7 +141,7 @@ export const CustomizerStudio: React.FC = () => {
             <select
               value={product.id}
               onChange={(e) => setSelectedProductId(e.target.value)}
-              className="bg-[#121218] border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FF5500]"
+              className="rounded-none bg-[#0B1525] border border-[#F0D58A]/20 px-3.5 py-2 text-xs font-sans text-[#F8FAFC] focus:outline-none focus:border-[#F0D58A]"
               aria-label="Select base sneaker model"
             >
               {products.map((p) => (
@@ -158,7 +153,7 @@ export const CustomizerStudio: React.FC = () => {
 
             <button
               onClick={() => setShowCallouts((v) => !v)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-300"
+              className="rounded-none flex items-center gap-1.5 px-3 py-2 bg-[#0B1525] border border-[#F0D58A]/20 hover:border-[#F0D58A] text-xs font-sans text-[#F8FAFC]"
             >
               {showCallouts ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               <span>{showCallouts ? 'HIDE TAGS' : 'SHOW TAGS'}</span>
@@ -166,7 +161,7 @@ export const CustomizerStudio: React.FC = () => {
 
             <button
               onClick={() => setShowLocker((v) => !v)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-[#B6FF00]"
+              className="rounded-none flex items-center gap-1.5 px-3 py-2 bg-[#0B1525] border border-[#F0D58A]/20 hover:border-[#F0D58A] text-xs font-sans text-[#F8FAFC]"
             >
               <Bookmark className="w-3.5 h-3.5" />
               <span>LOCKER ({savedDesigns.length})</span>
@@ -176,8 +171,8 @@ export const CustomizerStudio: React.FC = () => {
 
         {/* Main Studio Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* 3D Viewport */}
-          <div className="lg:col-span-8 relative min-h-[480px] sm:min-h-[600px] rounded-2xl border border-white/10 bg-[#07070A] overflow-hidden flex flex-col justify-between">
+          {/* Viewport — transparent cut-out directly on page background */}
+          <div className="lg:col-span-8 relative min-h-[480px] sm:min-h-[600px] flex flex-col justify-between">
             <div className="flex-1 w-full h-[460px] sm:h-[540px]">
               <RealisticShoeStage
                 image={product.fallbackImage}
@@ -191,19 +186,17 @@ export const CustomizerStudio: React.FC = () => {
                 showCallouts={showCallouts}
                 activePart={activePart}
                 onSelectPart={(p) => setActivePart(p as PartKey)}
-                accentColor={config.sole}
               />
             </div>
 
-            {/* Bottom Angle Switcher with Real Photo Thumbnails */}
-            <div className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] bg-black/60 backdrop-blur-md">
+            <div className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0D58A]/20">
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setAngle('hero')}
-                  className={`px-3 py-2 rounded-xl text-[11px] font-mono border transition-all ${
+                  className={`rounded-none px-3 py-2 text-[11px] font-sans border transition-colors ${
                     angle === 'hero'
-                      ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold shadow-[0_0_16px_rgba(255,85,0,0.4)]'
-                      : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/30'
+                      ? 'border-[#F0D58A] text-[#F8FAFC] font-medium'
+                      : 'border-[#F0D58A]/20 text-[#CBD5E1] hover:text-[#F8FAFC]'
                   }`}
                 >
                   3/4 HERO
@@ -216,21 +209,22 @@ export const CustomizerStudio: React.FC = () => {
                     <button
                       key={a.id}
                       onClick={() => setAngle(a.id)}
-                      className={`flex flex-col items-center gap-1 p-1.5 rounded-xl border transition-all min-w-[62px] ${
+                      className={`rounded-none flex flex-col items-center gap-1 p-1.5 border transition-colors min-w-[62px] ${
                         angle === a.id
-                          ? 'border-[#FF5500] bg-[#FF5500]/15 shadow-[0_0_14px_rgba(255,85,0,0.3)]'
-                          : 'border-white/10 bg-white/[0.03] hover:border-white/30'
+                          ? 'border-[#F0D58A] bg-[#040B16]'
+                          : 'border-[#F0D58A]/20 bg-[#0B1525] hover:border-[#F0D58A]'
                       }`}
                     >
                       <ShoeThumbnail3D
                         config={config}
                         fallbackImage={thumb}
                         angle={a.id as 'side' | 'top' | 'heel' | 'sole'}
-                        className="w-12 h-8 rounded-md"
+                        className="w-12 h-8"
+                        contactShadow={false}
                       />
                       <span
-                        className={`text-[10px] font-mono ${
-                          angle === a.id ? 'text-[#FF5500] font-bold' : 'text-zinc-300'
+                        className={`text-[10px] font-sans ${
+                          angle === a.id ? 'text-[#F8FAFC] font-medium' : 'text-[#CBD5E1]'
                         }`}
                       >
                         {a.label}
@@ -239,27 +233,27 @@ export const CustomizerStudio: React.FC = () => {
                   );
                 })}
               </div>
-              <span className="font-mono text-[10px] text-zinc-500 hidden sm:inline">
-                LIVE PIXEL RECOLOR • CLICK CALLOUTS
+              <span className="font-sans text-[10px] text-[#CBD5E1] hidden sm:inline">
+                CLICK CALLOUTS TO CUSTOMISE
               </span>
             </div>
           </div>
 
           {/* Right Control Panel */}
-          <div className="lg:col-span-4 glass-panel-bright rounded-2xl p-5 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-4 bg-[#0B1525] border border-[#F0D58A]/20 p-5 flex flex-col justify-between gap-5">
             <div>
-              <div className="border-b border-white/10 pb-3 mb-4">
-                <p className="font-mono text-[11px] text-zinc-400 tracking-widest uppercase">
+              <div className="border-b border-[#F0D58A]/20 pb-3 mb-4">
+                <p className="font-sans text-[11px] text-[#CBD5E1] tracking-widest uppercase">
                   AEROX LAB // CUSTOM STUDIO
                 </p>
-                <p className="font-grotesk font-bold text-lg text-white mt-0.5">
+                <p className="font-sans font-medium text-lg text-[#F8FAFC] mt-0.5">
                   {product.name} CUSTOM
                 </p>
               </div>
 
               {/* 01 / MATERIAL */}
               <div className="mb-5">
-                <p className="font-mono text-[11px] text-zinc-400 tracking-widest mb-2.5">
+                <p className="font-sans text-[11px] text-[#CBD5E1] tracking-widest mb-2.5">
                   01 / MATERIAL
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -269,14 +263,14 @@ export const CustomizerStudio: React.FC = () => {
                       <button
                         key={mat.id}
                         onClick={() => setConfig((c) => ({ ...c, material: mat.id }))}
-                        className={`p-2.5 rounded-xl border text-left transition-all ${
+                        className={`rounded-none p-2.5 border text-left transition-colors ${
                           selected
-                            ? 'border-[#FF5500] bg-[#FF5500]/10'
-                            : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                            ? 'border-[#F0D58A] border-2 bg-[#040B16]'
+                            : 'border-[#F0D58A]/20 bg-[#0B1525] hover:border-[#F0D58A]'
                         }`}
                       >
-                        <div className="text-xs font-medium text-white">{mat.label}</div>
-                        <div className="text-[10px] font-mono text-zinc-400">{mat.tag}</div>
+                        <div className="text-xs font-medium text-[#F8FAFC]">{mat.label}</div>
+                        <div className="text-[10px] font-sans text-[#CBD5E1]">{mat.tag}</div>
                       </button>
                     );
                   })}
@@ -286,16 +280,16 @@ export const CustomizerStudio: React.FC = () => {
               {/* 02 / COMPONENT COLOR */}
               <div className="mb-5">
                 <div className="flex items-center justify-between mb-2.5">
-                  <p className="font-mono text-[11px] text-zinc-400 tracking-widest">
+                  <p className="font-sans text-[11px] text-[#CBD5E1] tracking-widest">
                     02 / COMPONENT COLOR
                   </p>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-mono text-zinc-500">ALL:</span>
+                    <span className="text-[10px] font-sans text-[#CBD5E1]">ALL:</span>
                     {['#18181D', '#FF5500', '#B6FF00', '#C9CDD4'].map((hex) => (
                       <button
                         key={hex}
                         onClick={() => applyOverallTint(hex)}
-                        className="w-3.5 h-3.5 rounded-full border border-white/30 hover:scale-125 transition-transform"
+                        className="rounded-none w-3.5 h-3.5 border border-[rgba(11,11,11,0.25)]"
                         style={{ backgroundColor: hex }}
                         title="Apply overall shoe colorway"
                       />
@@ -308,11 +302,11 @@ export const CustomizerStudio: React.FC = () => {
                     <div
                       key={row.key}
                       onClick={() => setActivePart(row.key)}
-                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        activePart === row.key ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
+                      className={`flex items-center justify-between px-2.5 py-1.5 cursor-pointer ${
+                        activePart === row.key ? 'bg-[#040B16]' : 'hover:bg-[#040B16]/60'
                       }`}
                     >
-                      <span className="font-mono text-[11px] text-zinc-300">{row.label}</span>
+                      <span className="font-sans text-[11px] text-[#F8FAFC]">{row.label}</span>
                       <div className="flex items-center gap-2">
                         {SWATCH_COLORS.map((swatch) => {
                           const isSelected = config[row.key].toLowerCase() === swatch.hex.toLowerCase();
@@ -324,10 +318,10 @@ export const CustomizerStudio: React.FC = () => {
                                 updatePartColor(row.key, swatch.hex);
                               }}
                               title={`${row.label}: ${swatch.name}`}
-                              className={`w-5 h-5 rounded-full transition-transform ${
+                              className={`rounded-none w-5 h-5 transition-transform ${
                                 isSelected
-                                  ? 'ring-2 ring-white ring-offset-2 ring-offset-[#14141A] scale-110'
-                                  : 'border border-white/20 hover:scale-110'
+                                  ? 'ring-2 ring-[#0B0B0B] ring-offset-1 ring-offset-white'
+                                  : 'border border-[#FFFFFF]/25'
                               }`}
                               style={{ backgroundColor: swatch.hex }}
                             />
@@ -341,7 +335,7 @@ export const CustomizerStudio: React.FC = () => {
 
               {/* SIZE SELECTOR */}
               <div className="mb-4">
-                <p className="font-mono text-[11px] text-zinc-400 tracking-widest mb-2">
+                <p className="font-sans text-[11px] text-[#CBD5E1] tracking-widest mb-2">
                   03 / SELECT SIZE (UK)
                 </p>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -349,10 +343,10 @@ export const CustomizerStudio: React.FC = () => {
                     <button
                       key={sz}
                       onClick={() => setSelectedSize(sz)}
-                      className={`py-1.5 rounded-lg text-[11px] font-mono border transition-all ${
+                      className={`rounded-none py-1.5 text-[11px] font-sans border transition-colors ${
                         selectedSize === sz
-                          ? 'bg-white text-black border-white font-semibold'
-                          : 'bg-white/[0.03] text-zinc-300 border-white/10 hover:border-white/30'
+                          ? 'border-[#F0D58A] border-2 bg-[#040B16] text-[#F8FAFC] font-medium'
+                          : 'border-[#F0D58A]/20 bg-[#0B1525] text-[#F8FAFC] hover:border-[#F0D58A]'
                       }`}
                     >
                       {sz.replace('UK ', '')}
@@ -363,52 +357,51 @@ export const CustomizerStudio: React.FC = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-2.5 pt-2 border-t border-white/10">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={designName}
-                  onChange={(e) => setDesignName(e.target.value)}
-                  placeholder="Name your design (optional)..."
-                  className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF5500]"
-                />
-              </div>
+            <div className="space-y-2.5 pt-3 border-t border-[#F0D58A]/20">
+              <input
+                type="text"
+                value={designName}
+                onChange={(e) => setDesignName(e.target.value)}
+                placeholder="Name your design (optional)..."
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#F0D58A]"
+              />
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={handleReset}
-                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-200 transition-colors"
+                  className="rounded-none flex items-center justify-center gap-1.5 py-2.5 border border-[#F0D58A]/20 hover:border-[#F0D58A] text-xs font-sans text-[#F8FAFC]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>RESET</span>
                 </button>
                 <button
                   onClick={handleSave}
-                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-[#B6FF00] transition-colors"
+                  className="rounded-none flex items-center justify-center gap-1.5 py-2.5 border border-[#F0D58A]/20 hover:border-[#F0D58A] text-xs font-sans text-[#F8FAFC]"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>SAVE DESIGN</span>
                 </button>
               </div>
 
-              <MagneticButton
+              {/* Only solid black buy button in studio */}
+              <button
                 onClick={handleAddCustomToCart}
-                className="w-full py-3.5 rounded-xl bg-[#FF5500] hover:bg-[#ff6a1f] text-black font-grotesk font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_0_28px_rgba(255,85,0,0.35)]"
+                className="rounded-none w-full py-3.5 bg-[#FFFFFF] text-[#040B16] hover:opacity-85 font-sans font-medium text-xs tracking-widest uppercase flex items-center justify-center gap-2 transition-opacity"
               >
-                <ShoppingCart className="w-4 h-4" />
+                <ShoppingCart className="tabular-nums w-4 h-4" />
                 <span>ADD TO CART — {formatInr(customPrice)}</span>
-              </MagneticButton>
+              </button>
             </div>
           </div>
         </div>
 
         {/* Saved Designs Locker */}
         {showLocker && (
-          <div className="mt-8 glass-panel rounded-2xl p-6">
-            <h3 className="font-grotesk font-bold text-lg text-white mb-4">
+          <div className="mt-8 bg-[#0B1525] border border-[#F0D58A]/20 p-6">
+            <h3 className="font-sans font-medium text-lg text-[#F8FAFC] mb-4">
               SAVED LAB DESIGNS ({savedDesigns.length})
             </h3>
             {savedDesigns.length === 0 ? (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-[#CBD5E1]">
                 No saved designs yet. Customise your sneaker above and click SAVE DESIGN.
               </p>
             ) : (
@@ -416,11 +409,11 @@ export const CustomizerStudio: React.FC = () => {
                 {savedDesigns.map((d) => (
                   <div
                     key={d.id}
-                    className="p-4 rounded-xl bg-black/50 border border-white/10 flex items-center justify-between gap-3"
+                    className="p-4 bg-[#040B16] border border-[#F0D58A]/20 flex items-center justify-between gap-3"
                   >
                     <div>
-                      <p className="font-grotesk font-semibold text-sm text-white">{d.name}</p>
-                      <p className="font-mono text-[11px] text-zinc-400 uppercase mt-0.5">
+                      <p className="font-sans font-medium text-sm text-[#F8FAFC]">{d.name}</p>
+                      <p className="font-sans text-[11px] text-[#CBD5E1] uppercase mt-0.5">
                         {d.config.material}
                       </p>
                       <div className="flex items-center gap-1.5 mt-2">
@@ -428,7 +421,7 @@ export const CustomizerStudio: React.FC = () => {
                           (c, idx) => (
                             <span
                               key={idx}
-                              className="w-3.5 h-3.5 rounded-full border border-white/20"
+                              className="w-3.5 h-3.5 border border-[#FFFFFF]/25"
                               style={{ backgroundColor: c }}
                             />
                           )
@@ -440,15 +433,15 @@ export const CustomizerStudio: React.FC = () => {
                         onClick={() => {
                           setSelectedProductId(d.productId);
                           setConfig(d.config);
-                          notify(`Loaded "${d.name}" into 3D Studio`, 'info');
+                          notify(`Loaded "${d.name}" into Studio`, 'info');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-[#FF5500] text-black text-xs font-mono font-semibold"
+                        className="rounded-none px-3 py-1.5 border border-[#F0D58A] text-[#F8FAFC] text-xs font-sans font-medium"
                       >
                         LOAD
                       </button>
                       <button
                         onClick={() => deleteDesign(d.id)}
-                        className="p-1.5 rounded-lg bg-white/5 text-zinc-400 hover:text-red-400"
+                        className="rounded-none p-1.5 text-[#CBD5E1] hover:text-[#F8FAFC]"
                         aria-label="Delete saved design"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

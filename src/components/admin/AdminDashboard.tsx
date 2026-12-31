@@ -43,7 +43,6 @@ export const AdminDashboard: React.FC = () => {
     notify,
   } = useStore();
 
-  // Auth form state
   const [email, setEmail] = useState('admin@aeroxlab.in');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
@@ -51,7 +50,6 @@ export const AdminDashboard: React.FC = () => {
 
   const [tab, setTab] = useState<AdminTab>('analytics');
 
-  // Product Editor state
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showProductForm, setShowProductForm] = useState(false);
   const [pName, setPName] = useState('');
@@ -64,15 +62,9 @@ export const AdminDashboard: React.FC = () => {
   const [pModelUrl, setPModelUrl] = useState('');
   const [uploadingAsset, setUploadingAsset] = useState(false);
 
-  // Stock Modal
   const [stockProductId, setStockProductId] = useState<string | null>(null);
-
-  // Category Form
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
-  const [catAccent, setCatAccent] = useState('#FF5500');
-
-  // Discount Form
   const [discCode, setDiscCode] = useState('');
   const [discPercent, setDiscPercent] = useState(15);
   const [discMin, setDiscMin] = useState(10000);
@@ -88,25 +80,25 @@ export const AdminDashboard: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen pt-28 pb-20 lab-grid px-4 flex items-center justify-center">
+      <div className="min-h-screen pt-24 pb-20 bg-[#040B16] px-4 flex items-center justify-center">
         <form
           onSubmit={handleLogin}
-          className="glass-panel-bright rounded-3xl max-w-md w-full p-8 space-y-5"
+          className="bg-[#0B1525] border border-[#F0D58A]/20 max-w-md w-full p-8 space-y-5"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FF5500]/15 border border-[#FF5500]/40 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-[#FF5500]" />
+            <div className="w-10 h-10 border border-[#F0D58A]/20 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-[#F8FAFC]" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-xl text-white">AEROX ADMIN LAB</h1>
-              <p className="font-mono text-[11px] text-zinc-400">
+              <h1 className="font-sans font-medium text-xl text-[#F8FAFC]">AEROX ADMIN LAB</h1>
+              <p className="font-sans text-[11px] text-[#CBD5E1]">
                 {isSupabaseConfigured ? 'Supabase Auth Protected' : 'Local Lab Mode'}
               </p>
             </div>
           </div>
 
           {!isSupabaseConfigured && (
-            <div className="p-3 rounded-xl bg-[#B6FF00]/10 border border-[#B6FF00]/30 text-xs font-mono text-[#B6FF00]">
+            <div className="p-3 bg-[#040B16] border border-[#F0D58A]/20 text-xs font-sans text-[#F8FAFC]">
               Demo Credentials: admin@aeroxlab.in / aerox2026
             </div>
           )}
@@ -118,7 +110,7 @@ export const AdminDashboard: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Admin Email"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#FF5500]"
+              className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#F0D58A]"
             />
             <input
               type="password"
@@ -126,16 +118,16 @@ export const AdminDashboard: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#FF5500]"
+              className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-4 py-3 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#F0D58A]"
             />
           </div>
 
-          {authError && <p className="text-xs text-red-400">{authError}</p>}
+          {authError && <p className="text-xs text-[#F8FAFC] underline">{authError}</p>}
 
           <button
             type="submit"
             disabled={authLoading}
-            className="w-full py-3.5 rounded-xl bg-[#FF5500] hover:bg-[#ff681d] text-black font-grotesk font-bold text-sm"
+            className="rounded-none w-full py-3.5 border border-[#F0D58A] text-[#F8FAFC] hover:opacity-70 font-sans font-medium text-xs tracking-widest uppercase"
           >
             {authLoading ? 'VERIFYING...' : 'ENTER ADMIN LAB'}
           </button>
@@ -214,7 +206,7 @@ export const AdminDashboard: React.FC = () => {
           categoryName: cat?.name || 'Futuristic Running',
           silhouette: pSilhouette,
           priceInr: Number(pPrice),
-          description: pDesc || 'Engineered at AEROX LAB with carbon propulsion.',
+          description: pDesc || 'Engineered at AEROX LAB.',
           specs: {
             weight: '225 g (UK 8)',
             drop: '8 mm',
@@ -263,28 +255,26 @@ export const AdminDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-20 lab-grid">
+    <div className="min-h-screen pt-20 pb-20 bg-[#040B16] text-[#F8FAFC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
-            <p className="font-mono text-xs text-[#B6FF00] uppercase tracking-widest">
+            <p className="font-sans text-xs text-[#CBD5E1] uppercase tracking-widest">
               SIGNED IN AS {userEmail}
             </p>
-            <h1 className="font-display font-extrabold text-3xl text-white mt-1">
+            <h1 className="font-sans font-medium text-3xl text-[#F8FAFC] mt-1">
               AEROX LAB OPERATIONS
             </h1>
           </div>
           <button
             onClick={signOut}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-300"
+            className="rounded-none flex items-center gap-2 px-4 py-2 bg-[#0B1525] border border-[#F0D58A]/20 hover:border-[#F0D58A] text-xs font-sans text-[#F8FAFC]"
           >
             <LogOut className="w-4 h-4" />
             <span>SIGN OUT</span>
           </button>
         </div>
 
-        {/* Navigation Tabs */}
         <div className="flex flex-wrap gap-2 mb-8">
           {(
             [
@@ -299,10 +289,10 @@ export const AdminDashboard: React.FC = () => {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono border transition-all ${
+              className={`rounded-none flex items-center gap-2 px-4 py-2.5 text-xs font-sans border transition-colors ${
                 tab === t.id
-                  ? 'bg-[#FF5500] text-black border-[#FF5500] font-bold'
-                  : 'bg-white/5 text-zinc-300 border-white/10 hover:border-white/25'
+                  ? 'bg-[#0B1525] text-[#F8FAFC] border-[#F0D58A] border-2 font-medium'
+                  : 'bg-[#0B1525] text-[#CBD5E1] border-[#F0D58A]/20 hover:border-[#F0D58A] hover:text-[#F8FAFC]'
               }`}
             >
               <t.icon className="w-3.5 h-3.5" />
@@ -311,27 +301,26 @@ export const AdminDashboard: React.FC = () => {
           ))}
         </div>
 
-        {/* TAB: ANALYTICS */}
         {tab === 'analytics' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="tabular-nums grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { label: 'Total Sales (INR)', val: formatInr(totalRevenue), accent: 'text-[#FF5500]' },
-                { label: 'Total Orders', val: String(orders.length), accent: 'text-white' },
-                { label: 'Active Customers', val: String(customers.length), accent: 'text-[#B6FF00]' },
-                { label: 'Live SKUs', val: String(products.length), accent: 'text-white' },
+                { label: 'Total Sales (INR)', val: formatInr(totalRevenue) },
+                { label: 'Total Orders', val: String(orders.length) },
+                { label: 'Active Customers', val: String(customers.length) },
+                { label: 'Live SKUs', val: String(products.length) },
               ].map((kpi) => (
-                <div key={kpi.label} className="glass-panel rounded-2xl p-5">
-                  <div className="font-mono text-[11px] text-zinc-400 uppercase">{kpi.label}</div>
-                  <div className={`font-display font-extrabold text-3xl mt-2 ${kpi.accent}`}>
+                <div key={kpi.label} className="bg-[#0B1525] border border-[#F0D58A]/20 p-5">
+                  <div className="font-sans text-[11px] text-[#CBD5E1] uppercase">{kpi.label}</div>
+                  <div className="font-sans font-medium text-3xl mt-2 text-[#F8FAFC]">
                     {kpi.val}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="glass-panel rounded-2xl p-6">
-              <h3 className="font-grotesk font-bold text-lg text-white mb-4">
+            <div className="bg-[#0B1525] border border-[#F0D58A]/20 p-6">
+              <h3 className="font-sans font-medium text-lg text-[#F8FAFC] mb-4">
                 Inventory Health by Product
               </h3>
               <div className="space-y-3">
@@ -339,14 +328,14 @@ export const AdminDashboard: React.FC = () => {
                   const total = getTotalStock(p.sizesStock);
                   return (
                     <div key={p.id} className="flex items-center gap-4">
-                      <span className="w-44 text-xs font-mono text-zinc-300 truncate">{p.name}</span>
-                      <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                      <span className="w-44 text-xs font-sans text-[#F8FAFC] truncate">{p.name}</span>
+                      <div className="flex-1 h-2 bg-[#040B16] border border-[#F0D58A]/20 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-[#FF5500] to-[#B6FF00]"
+                          className="h-full bg-[#F0D58A]"
                           style={{ width: `${Math.min(100, (total / 120) * 100)}%` }}
                         />
                       </div>
-                      <span className="font-mono text-xs text-zinc-400 w-20 text-right">
+                      <span className="font-sans text-xs text-[#CBD5E1] w-20 text-right">
                         {total} pairs
                       </span>
                     </div>
@@ -357,16 +346,15 @@ export const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* TAB: PRODUCTS */}
         {tab === 'products' && (
           <div className="space-y-5">
             <div className="flex justify-between items-center">
-              <h2 className="font-grotesk font-bold text-xl text-white">
+              <h2 className="font-sans font-medium text-xl text-[#F8FAFC]">
                 Storefront Catalog ({products.length})
               </h2>
               <button
                 onClick={openNewProduct}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#B6FF00] text-black font-mono text-xs font-bold"
+                className="rounded-none flex items-center gap-2 px-4 py-2.5 border border-[#F0D58A] bg-[#0B1525] text-[#F8FAFC] font-sans text-xs font-medium hover:opacity-70"
               >
                 <Plus className="w-4 h-4" />
                 <span>ADD NEW SHOE</span>
@@ -377,18 +365,18 @@ export const AdminDashboard: React.FC = () => {
               {products.map((p) => (
                 <div
                   key={p.id}
-                  className="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4"
+                  className="bg-[#0B1525] border border-[#F0D58A]/20 p-4 flex flex-wrap items-center justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-grotesk font-bold text-white">{p.name}</h3>
+                      <h3 className="font-sans font-medium text-[#F8FAFC]">{p.name}</h3>
                       {p.isFeatured && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#FF5500]/20 text-[#FF5500] font-mono text-[10px]">
+                        <span className="px-2 py-0.5 border border-[#F0D58A] text-[#F8FAFC] font-sans text-[10px]">
                           FEATURED
                         </span>
                       )}
                     </div>
-                    <p className="font-mono text-xs text-zinc-400 mt-0.5">
+                    <p className="tabular-nums font-sans text-xs text-[#CBD5E1] mt-0.5">
                       {p.categoryName} • {formatInr(p.priceInr)} • Stock: {getTotalStock(p.sizesStock)} pairs
                     </p>
                   </div>
@@ -396,34 +384,31 @@ export const AdminDashboard: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => toggleFeatured(p.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-mono border flex items-center gap-1 ${
+                      className={`rounded-none px-3 py-1.5 text-xs font-sans border flex items-center gap-1 ${
                         p.isFeatured
-                          ? 'bg-[#FF5500]/15 border-[#FF5500] text-[#FF5500]'
-                          : 'bg-white/5 border-white/10 text-zinc-400'
+                          ? 'border-[#F0D58A] text-[#F8FAFC] font-medium'
+                          : 'border-[#F0D58A]/20 text-[#CBD5E1]'
                       }`}
                     >
                       <Star className="w-3.5 h-3.5" />
                       <span>{p.isFeatured ? 'FEATURED' : 'FEATURE'}</span>
                     </button>
-
                     <button
                       onClick={() => setStockProductId(p.id)}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-200"
+                      className="rounded-none px-3 py-1.5 border border-[#F0D58A]/20 hover:border-[#F0D58A] text-xs font-sans text-[#F8FAFC]"
                     >
                       SIZES / STOCK
                     </button>
-
                     <button
                       onClick={() => openEditProduct(p)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300"
+                      className="rounded-none p-2 border border-[#F0D58A]/20 hover:border-[#F0D58A] text-[#F8FAFC]"
                       aria-label="Edit product"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
-
                     <button
                       onClick={() => deleteProduct(p.id)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400"
+                      className="rounded-none p-2 border border-[#F0D58A]/20 hover:border-[#F0D58A] text-[#CBD5E1] hover:text-[#F8FAFC]"
                       aria-label="Delete product"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -435,30 +420,26 @@ export const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* TAB: ORDERS */}
         {tab === 'orders' && (
           <div className="space-y-3">
             {orders.map((ord) => (
               <div
                 key={ord.id}
-                className="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4"
+                className="bg-[#0B1525] border border-[#F0D58A]/20 p-5 flex flex-wrap items-center justify-between gap-4"
               >
                 <div>
-                  <div className="font-mono text-sm font-bold text-white">{ord.orderNumber}</div>
-                  <div className="text-xs text-zinc-400 mt-1">
+                  <div className="font-sans text-sm font-medium text-[#F8FAFC]">{ord.orderNumber}</div>
+                  <div className="text-xs text-[#CBD5E1] mt-1">
                     {ord.customerName} ({ord.customerEmail}) • {ord.shippingAddress.city}
                   </div>
-                  <div className="font-mono text-xs text-[#FF5500] mt-1">
+                  <div className="tabular-nums font-sans text-xs text-[#F8FAFC] mt-1">
                     {formatInr(ord.totalInr)} • {ord.paymentMethod.toUpperCase()} ({ord.paymentStatus})
                   </div>
                 </div>
-
                 <select
                   value={ord.orderStatus}
-                  onChange={(e) =>
-                    updateOrderStatus(ord.id, e.target.value as Order['orderStatus'])
-                  }
-                  className="bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono text-white"
+                  onChange={(e) => updateOrderStatus(ord.id, e.target.value as Order['orderStatus'])}
+                  className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2 text-xs font-sans text-[#F8FAFC]"
                   aria-label="Order status"
                 >
                   <option value="processing">PROCESSING</option>
@@ -471,25 +452,23 @@ export const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* TAB: CUSTOMERS */}
         {tab === 'customers' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {customers.map((c) => (
-              <div key={c.id} className="glass-panel rounded-2xl p-5 flex justify-between items-center">
+              <div key={c.id} className="bg-[#0B1525] border border-[#F0D58A]/20 p-5 flex justify-between items-center">
                 <div>
-                  <div className="font-grotesk font-bold text-white">{c.name}</div>
-                  <div className="font-mono text-xs text-zinc-400">{c.email} • {c.phone}</div>
+                  <div className="font-sans font-medium text-[#F8FAFC]">{c.name}</div>
+                  <div className="font-sans text-xs text-[#CBD5E1]">{c.email} • {c.phone}</div>
                 </div>
-                <div className="text-right font-mono">
-                  <div className="text-sm font-bold text-[#B6FF00]">{formatInr(c.totalSpentInr)}</div>
-                  <div className="text-[11px] text-zinc-400">{c.ordersCount} order(s)</div>
+                <div className="text-right font-sans">
+                  <div className="tabular-nums text-sm font-medium text-[#F8FAFC]">{formatInr(c.totalSpentInr)}</div>
+                  <div className="text-[11px] text-[#CBD5E1]">{c.ordersCount} order(s)</div>
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* TAB: CATEGORIES */}
         {tab === 'categories' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form
@@ -499,39 +478,30 @@ export const AdminDashboard: React.FC = () => {
                   name: catName,
                   slug: catName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                   description: catDesc,
-                  accentColor: catAccent,
+                  accentColor: '#0B0B0B',
                 });
                 setCatName('');
                 setCatDesc('');
               }}
-              className="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-3 h-fit"
+              className="lg:col-span-5 bg-[#0B1525] border border-[#F0D58A]/20 p-5 space-y-3 h-fit"
             >
-              <h3 className="font-grotesk font-bold text-white">Add New Category</h3>
+              <h3 className="font-sans font-medium text-[#F8FAFC]">Add New Category</h3>
               <input
                 required
                 value={catName}
                 onChange={(e) => setCatName(e.target.value)}
-                placeholder="Category Name (e.g. Trail Cyber)"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                placeholder="Category Name"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
               />
               <input
                 value={catDesc}
                 onChange={(e) => setCatDesc(e.target.value)}
                 placeholder="Short description"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
               />
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-zinc-400">Accent:</span>
-                <input
-                  type="color"
-                  value={catAccent}
-                  onChange={(e) => setCatAccent(e.target.value)}
-                  className="w-8 h-8 rounded cursor-pointer bg-transparent"
-                />
-              </div>
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#FF5500] text-black font-mono text-xs font-bold"
+                className="rounded-none w-full py-2.5 border border-[#F0D58A] text-[#F8FAFC] font-sans text-xs font-medium hover:opacity-70"
               >
                 ADD CATEGORY
               </button>
@@ -539,22 +509,15 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="lg:col-span-7 space-y-3">
               {categories.map((c) => (
-                <div key={c.id} className="glass-panel rounded-2xl p-4 flex items-center justify-between">
-                  <div>
-                    <div className="font-grotesk font-bold text-white">{c.name}</div>
-                    <div className="text-xs text-zinc-400">{c.description}</div>
-                  </div>
-                  <span
-                    className="w-4 h-4 rounded-full"
-                    style={{ backgroundColor: c.accentColor }}
-                  />
+                <div key={c.id} className="bg-[#0B1525] border border-[#F0D58A]/20 p-4">
+                  <div className="font-sans font-medium text-[#F8FAFC]">{c.name}</div>
+                  <div className="text-xs text-[#CBD5E1]">{c.description}</div>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* TAB: DISCOUNTS */}
         {tab === 'discounts' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form
@@ -569,15 +532,15 @@ export const AdminDashboard: React.FC = () => {
                 });
                 setDiscCode('');
               }}
-              className="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-3 h-fit"
+              className="lg:col-span-5 bg-[#0B1525] border border-[#F0D58A]/20 p-5 space-y-3 h-fit"
             >
-              <h3 className="font-grotesk font-bold text-white">Create Promo Code</h3>
+              <h3 className="font-sans font-medium text-[#F8FAFC]">Create Promo Code</h3>
               <input
                 required
                 value={discCode}
                 onChange={(e) => setDiscCode(e.target.value)}
-                placeholder="CODE (e.g. DIWALI25)"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white"
+                placeholder="CODE (e.g. AEROX25)"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm font-sans uppercase text-[#F8FAFC]"
               />
               <input
                 type="number"
@@ -586,18 +549,18 @@ export const AdminDashboard: React.FC = () => {
                 value={discPercent}
                 onChange={(e) => setDiscPercent(Number(e.target.value))}
                 placeholder="% Off"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
               />
               <input
                 type="number"
                 value={discMin}
                 onChange={(e) => setDiscMin(Number(e.target.value))}
                 placeholder="Min Order (INR)"
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
               />
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#B6FF00] text-black font-mono text-xs font-bold"
+                className="rounded-none w-full py-2.5 border border-[#F0D58A] text-[#F8FAFC] font-sans text-xs font-medium hover:opacity-70"
               >
                 SAVE PROMO CODE
               </button>
@@ -605,25 +568,25 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="lg:col-span-7 space-y-3">
               {discounts.map((d) => (
-                <div key={d.id} className="glass-panel rounded-2xl p-4 flex items-center justify-between">
+                <div key={d.id} className="bg-[#0B1525] border border-[#F0D58A]/20 p-4 flex items-center justify-between">
                   <div>
-                    <div className="font-mono font-bold text-white">{d.code}</div>
-                    <div className="font-mono text-xs text-zinc-400">
+                    <div className="font-sans font-medium text-[#F8FAFC]">{d.code}</div>
+                    <div className="tabular-nums font-sans text-xs text-[#CBD5E1]">
                       {d.percentOff}% OFF • Min {formatInr(d.minOrderInr)}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => upsertDiscount({ ...d, active: !d.active })}
-                      className={`px-3 py-1 rounded-lg text-xs font-mono ${
-                        d.active ? 'bg-[#B6FF00]/20 text-[#B6FF00]' : 'bg-white/5 text-zinc-500'
+                      className={`rounded-none px-3 py-1 text-xs font-sans border ${
+                        d.active ? 'border-[#F0D58A] text-[#F8FAFC] font-medium' : 'border-[#F0D58A]/20 text-[#CBD5E1]'
                       }`}
                     >
                       {d.active ? 'ACTIVE' : 'PAUSED'}
                     </button>
                     <button
                       onClick={() => deleteDiscount(d.id)}
-                      className="p-2 text-zinc-500 hover:text-red-400"
+                      className="rounded-none p-2 text-[#CBD5E1] hover:text-[#F8FAFC]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -635,14 +598,13 @@ export const AdminDashboard: React.FC = () => {
         )}
       </div>
 
-      {/* Add/Edit Product Modal */}
       {showProductForm && (
-        <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[80] bg-[#02060D]/75 flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveProduct}
-            className="glass-panel-bright rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="bg-[#0B1525] border border-[#F0D58A]/20 max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
           >
-            <h3 className="font-display font-bold text-xl text-white">
+            <h3 className="font-sans font-medium text-xl text-[#F8FAFC]">
               {editingProduct ? `Edit ${editingProduct.name}` : 'Add New Sneaker'}
             </h3>
 
@@ -650,37 +612,35 @@ export const AdminDashboard: React.FC = () => {
               required
               value={pName}
               onChange={(e) => setPName(e.target.value)}
-              placeholder="Sneaker Name (e.g. AEROX PHANTOM X)"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+              placeholder="Sneaker Name"
+              className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
             />
             <input
               value={pSubtitle}
               onChange={(e) => setPSubtitle(e.target.value)}
               placeholder="Subtitle"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+              className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
             />
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={pCatId}
                 onChange={(e) => setPCatId(e.target.value)}
-                className="bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 text-xs font-mono text-white"
+                className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-3 py-2.5 text-xs font-sans text-[#F8FAFC]"
               >
                 {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
               <select
                 value={pSilhouette}
                 onChange={(e) => setPSilhouette(e.target.value as ShoeSilhouette)}
-                className="bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 text-xs font-mono text-white"
+                className="rounded-none bg-[#040B16] border border-[#F0D58A]/20 px-3 py-2.5 text-xs font-sans text-[#F8FAFC]"
               >
-                <option value="runner">Runner 3D</option>
-                <option value="street">Streetwear 3D</option>
-                <option value="court">Basketball High 3D</option>
-                <option value="minimal">Minimal Knit 3D</option>
-                <option value="collab">Collab Titanium 3D</option>
+                <option value="runner">Runner</option>
+                <option value="street">Streetwear</option>
+                <option value="court">Basketball High</option>
+                <option value="minimal">Minimal Knit</option>
+                <option value="collab">Collab</option>
               </select>
             </div>
             <input
@@ -689,22 +649,21 @@ export const AdminDashboard: React.FC = () => {
               value={pPrice}
               onChange={(e) => setPPrice(Number(e.target.value))}
               placeholder="Price in INR (₹)"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+              className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
             />
             <textarea
               rows={3}
               value={pDesc}
               onChange={(e) => setPDesc(e.target.value)}
               placeholder="Description"
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+              className="rounded-none w-full bg-[#040B16] border border-[#F0D58A]/20 px-3.5 py-2.5 text-sm text-[#F8FAFC]"
             />
 
-            {/* Asset Uploads */}
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <label className="p-3 rounded-xl bg-white/5 border border-dashed border-white/20 text-center cursor-pointer hover:border-[#FF5500]">
-                <Upload className="w-4 h-4 mx-auto text-[#FF5500] mb-1" />
-                <span className="text-[11px] font-mono text-zinc-300">
-                  {pImageUrl ? 'Image Uploaded ✓' : 'Upload Fallback Image'}
+              <label className="p-3 bg-[#040B16] border border-dashed border-[rgba(11,11,11,0.25)] text-center cursor-pointer hover:border-[#F0D58A]">
+                <Upload className="w-4 h-4 mx-auto text-[#F8FAFC] mb-1" />
+                <span className="text-[11px] font-sans text-[#F8FAFC]">
+                  {pImageUrl ? 'Image Uploaded' : 'Upload Image'}
                 </span>
                 <input
                   type="file"
@@ -714,10 +673,10 @@ export const AdminDashboard: React.FC = () => {
                 />
               </label>
 
-              <label className="p-3 rounded-xl bg-white/5 border border-dashed border-white/20 text-center cursor-pointer hover:border-[#B6FF00]">
-                <Upload className="w-4 h-4 mx-auto text-[#B6FF00] mb-1" />
-                <span className="text-[11px] font-mono text-zinc-300">
-                  {pModelUrl ? '3D GLB Uploaded ✓' : 'Upload .GLB / .GLTF'}
+              <label className="p-3 bg-[#040B16] border border-dashed border-[rgba(11,11,11,0.25)] text-center cursor-pointer hover:border-[#F0D58A]">
+                <Upload className="w-4 h-4 mx-auto text-[#F8FAFC] mb-1" />
+                <span className="text-[11px] font-sans text-[#F8FAFC]">
+                  {pModelUrl ? '3D GLB Uploaded' : 'Upload .GLB / .GLTF'}
                 </span>
                 <input
                   type="file"
@@ -732,14 +691,14 @@ export const AdminDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowProductForm(false)}
-                className="flex-1 py-2.5 rounded-xl bg-white/5 text-zinc-300 font-mono text-xs"
+                className="rounded-none flex-1 py-2.5 border border-[#F0D58A]/20 text-[#CBD5E1] font-sans text-xs"
               >
                 CANCEL
               </button>
               <button
                 type="submit"
                 disabled={uploadingAsset}
-                className="flex-1 py-2.5 rounded-xl bg-[#FF5500] text-black font-mono text-xs font-bold"
+                className="rounded-none flex-1 py-2.5 border border-[#F0D58A] text-[#F8FAFC] font-sans text-xs font-medium hover:opacity-70"
               >
                 {uploadingAsset ? 'UPLOADING...' : 'SAVE TO STOREFRONT'}
               </button>
@@ -748,30 +707,29 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Stock Manager Modal */}
       {stockProduct && (
-        <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-panel-bright rounded-2xl max-w-md w-full p-6 space-y-4">
-            <h3 className="font-display font-bold text-lg text-white">
+        <div className="fixed inset-0 z-[80] bg-[#02060D]/75 flex items-center justify-center p-4">
+          <div className="bg-[#0B1525] border border-[#F0D58A]/20 max-w-md w-full p-6 space-y-4">
+            <h3 className="font-sans font-medium text-lg text-[#F8FAFC]">
               UK 3–12 Stock: {stockProduct.name}
             </h3>
             <div className="grid grid-cols-2 gap-3">
               {UK_SIZES.map((sz) => (
-                <div key={sz} className="flex items-center justify-between bg-black/40 p-2.5 rounded-xl border border-white/10">
-                  <span className="font-mono text-xs text-white">{sz}</span>
+                <div key={sz} className="flex items-center justify-between bg-[#040B16] p-2.5 border border-[#F0D58A]/20">
+                  <span className="font-sans text-xs text-[#F8FAFC]">{sz}</span>
                   <input
                     type="number"
                     min={0}
                     value={stockProduct.sizesStock[sz] || 0}
                     onChange={(e) => updateStock(stockProduct.id, sz, Number(e.target.value))}
-                    className="w-16 bg-black border border-white/15 rounded-lg px-2 py-1 text-xs font-mono text-right text-white"
+                    className="rounded-none w-16 bg-[#0B1525] border border-[#F0D58A]/20 px-2 py-1 text-xs font-sans text-right text-[#F8FAFC]"
                   />
                 </div>
               ))}
             </div>
             <button
               onClick={() => setStockProductId(null)}
-              className="w-full py-2.5 rounded-xl bg-[#FF5500] text-black font-mono text-xs font-bold"
+              className="rounded-none w-full py-2.5 border border-[#F0D58A] text-[#F8FAFC] font-sans text-xs font-medium hover:opacity-70"
             >
               DONE
             </button>

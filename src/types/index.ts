@@ -77,6 +77,7 @@ export interface Product {
   popularity: number;
   createdAt: string;
   fallbackImage?: string;
+  heroModelImage?: string;
   angleImages?: {
     side?: string;
     front?: string;
@@ -96,6 +97,8 @@ export interface CartItem {
   productId: string;
   name: string;
   priceInr: number;
+  currency?: 'INR' | 'EUR';
+  image?: string;
   size: string;
   quantity: number;
   config: ShoeColorConfig;
